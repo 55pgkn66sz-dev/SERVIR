@@ -4326,7 +4326,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
 </div>
 
 <footer class="widget-footer" role="contentinfo">
-  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.0.8</span></p>
+  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.0.9</span></p>
   <div class="widget-footer__links">
   <button type="button" id="footer-access" class="fr-link fr-icon-user-add-line fr-link--icon-left" aria-haspopup="dialog" title="Demander l'accès à SERVIR">Demander l'accès</button>
   <button type="button" id="footer-contact" class="fr-link fr-icon-mail-line fr-link--icon-left" aria-haspopup="dialog" title="Contacter l'équipe projet">Contacter l'équipe projet</button>
@@ -11156,6 +11156,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
         return parts.join(plain ? '\n' : '<br>');
       }
       if (extra && Object.prototype.hasOwnProperty.call(extra, key)) return E(extra[key]);
+      if (key === 'N_CHRONO') { var ce = findCol(c.table, 'N° ESR') || findCol(c.table, 'N_ESR'); if (ce) { var te = textOfValue(ce, item.raw[ce.id]); if (te != null && String(te).trim()) return E(te); } }
       var alias = PPE_ALIASES[key], col = alias ? findCol(c.table, alias) : (findCol(c.table, name) || findCol(c.table, name.replace(/_/g, ' ')));
       if (alias) return col ? E(textOfValue(col, item.raw[col.id])) : '';
       return col ? E(textOfValue(col, item.raw[col.id])) : whole;
@@ -12177,6 +12178,11 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
       var al = { DATE_DEBUT: 'Date de début nouveau contrat', DATE_FIN: 'Date de fin nouveau contrat', DATE_EFFET: 'Date effet', JUSQUAU: 'Suspension jusqu\'au', TYPE_DEMANDE: 'Type', AFFECTATION_DEMANDEE: 'Affectation demandée', CRT_SOUHAITEE: 'CRT souhaitée' };
       Object.keys(al).forEach(function (k) { var col = findCol(R.table, al[k]); out[k] = col ? val(col) : (out[k] || ''); });
       if (!out.TYPE_DEMANDE && K.id === 'ren') out.TYPE_DEMANDE = 'Renouvellement';
+      // N° chrono du contrat (renouvellement : N° ESR) ou de l'avenant (N° avenant), saisi au passage à la signature : dans la demande, sinon dans la fiche du réserviste.
+      var nvNames = K.id === 'ren' ? ['N_ESR', 'N° ESR'] : ['N_avenant', 'N° avenant'], nv = '', ni, nc;
+      for (ni = 0; ni < nvNames.length && !nv; ni++) { nc = findCol(R.table, nvNames[ni]); if (nc) nv = val(nc); }
+      for (ni = 0; ni < nvNames.length && !nv; ni++) { nc = findCol(cfg().table, nvNames[ni]); if (nc && R.item && R.item.raw) { var nx = textOfValue(nc, R.item.raw[nc.id]); nv = nx == null ? '' : String(nx); } }
+      if (String(nv).trim()) out.N_CHRONO = String(nv).trim();
       // Nature du contrat : renouvellement (page « Renouvellements ») ou avenant ; jamais initial ici.
       out.TYPE_CONTRAT = K.id === 'ren' ? 'RENOUVELLEMENT' : 'AVENANT'; out.INITIAL = ''; out.RENOUVELLEMENT = K.id === 'ren' ? 'RENOUVELLEMENT' : '';
       return out;

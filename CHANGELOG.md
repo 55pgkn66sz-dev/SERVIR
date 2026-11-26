@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 3.0.9
+- Contrats et avenants des réservistes : la variable `{{N_CHRONO}}` est maintenant remplacée. Elle prend le numéro saisi au passage à la signature : N° ESR pour un renouvellement, N° avenant pour un avenant (dans la demande, sinon dans la fiche du réserviste). Dans les autres documents de la page Réservistes (PPE…), `{{N_CHRONO}}` reprend le N° ESR de la fiche. Auparavant elle restait affichée telle quelle.
+
 ## 3.0.8
 - Bouton « Réponses Agorh@ » : message d'attente reformulé (« Les réglages du widget ne sont pas encore chargés… »), sans référence à la page Réservations.
 
