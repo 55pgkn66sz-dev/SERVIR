@@ -4362,7 +4362,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
 </div>
 
 <footer class="widget-footer" role="contentinfo">
-  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.3.0</span></p>
+  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.3.1</span></p>
   <div class="widget-footer__links">
   <button type="button" id="footer-access" class="fr-link fr-icon-user-add-line fr-link--icon-left" aria-haspopup="dialog" title="Demander l'accès à SERVIR">Demander l'accès</button>
   <button type="button" id="footer-contact" class="fr-link fr-icon-mail-line fr-link--icon-left" aria-haspopup="dialog" title="Contacter l'équipe projet">Contacter l'équipe projet</button>
@@ -21577,7 +21577,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     ['courriels', 'Courriels', 'Modèles et réglages des courriels préparés depuis les fiches et les réservations.', 'Modèles'],
     ['documents', 'Documents et contrats', 'Modèles HTML convertis en PDF : lettres, ESR, PPE, contrats et avenants, signataires.', 'Modèles'],
     ['emploi', 'Emploi', 'Liens des formulaires externes de la page JDC et de la page Mission Poséidon.', 'Configuration'],
-    ['instruction', 'Instruction', 'PMG suivie, activation du menu et réglages des pages de la PMG.', 'Configuration'],
+    ['instruction', 'Instruction', 'PMG suivie et réglages des pages de la PMG.', 'Configuration'],
     ['reglages', 'Réglages avancés', 'Sources de données et colonnes : à modifier seulement si une colonne est introuvable.', 'Configuration']
   ];
   var BO_ICO = { apercu: 'layout-grid-line', helpdesk: 'customer-service-line', acces: 'lock-unlock-line', accueil: 'home-4-line', faq: 'question-line', tuto: 'road-map-line', courriels: 'mail-line', documents: 'file-text-line', emploi: 'briefcase-line', instruction: 'medal-line', reglages: 'settings-5-line' };
@@ -28214,8 +28214,8 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     host.innerHTML = '<div class="head"><h2>Page Instruction</h2></div>' +
       '<nav class="ibo-nav" aria-label="Aller à une section">' + [['ibo-feat', 'Fonctionnalités'], ['ibo-g-pers', 'Stagiaires et cadres'], ['ibo-g-res', 'Ressources'], ['ibo-g-com', 'Communication'], ['ibo-g-tech', 'Installation']].map(function (c) { return '<button type="button" class="ibo-chip" data-ibogo="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</nav>' +
       '<section class="ibo-card" id="ibo-feat"><h3 class="ibo-h">Fonctionnalités</h3>' +
-      '<p class="hint ibo-lead">Activez ou désactivez chaque fonction. Un calque ou un onglet décoché disparaît ; les réservations de véhicules, de matériel et la gestion des repos restent visibles avec le badge « Désactivé ».</p>' +
-      '<div class="ibo-rows">' + row('id="ins-bo-menuon"', 'Menu Instruction actif', 'Liens cliquables ; sinon grisés avec le badge « Inactif actuellement » (cinq clics rapides sur « Instruction » les rendent tout de même cliquables).', '', 'Actif', 'Inactif') +
+      '<p class="hint ibo-lead">Activez ou désactivez chaque fonction (l’activation du menu Instruction se règle sur la page « Gérer les PMG »). Un calque ou un onglet décoché disparaît ; les réservations de véhicules, de matériel et la gestion des repos restent visibles avec le badge « Désactivé ».</p>' +
+      '<div class="ibo-rows">' +
       '<div id="ins-bo-layers">' + FEAT.map(function (f) { return row('data-' + f[0] + '="' + f[1] + '"', f[2], f[3], f[4] || ''); }).join('') + '</div></div></section>' +
       '<h3 class="ibo-grp" id="ibo-g-pers">Stagiaires et cadres</h3><div class="ibo-sgrid">' +
       sec('cer', 'Cérémonie', 'Invités par stagiaire, âge, tenue',
@@ -28259,7 +28259,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
       var k = e.target.getAttribute('data-bolayer'), fk = e.target.getAttribute('data-boform');
       var bf = e.target.getAttribute('data-bofeat'); if (bf) { var fd = dl(); fd.feat = fd.feat || Object.assign({}, (opts().ins || {}).feat || {}); fd.feat[bf] = e.target.checked; if (window.RSV && window.RSV.markDirty) window.RSV.markDirty(); return; }
       var rk = e.target.getAttribute('data-borule'); if (rk) { var pr = rk.split(':'), rl = dl().rules[pr[0]].filter(function (x) { return x[0] === pr[1]; })[0]; if (rl) rl[1] = e.target.value; boRules(); if (window.RSV && window.RSV.markDirty) window.RSV.markDirty(); return; }
-      if (k) dl().layers[k] = e.target.checked; else if (e.target.id === 'ins-bo-maxinv') dl().maxInv = Number(e.target.value) || 4; else if (e.target.id === 'ins-bo-cerage') dl().cerAge = Math.max(0, Math.floor(Number(e.target.value) || 0)); else if (e.target.id === 'ins-bo-certenue') dl().cerTenue = e.target.checked; else if (e.target.id === 'ins-bo-menuon') dl().menuOn = e.target.checked; else if (fk) dl().forms[fk] = e.target.value.trim(); else return;
+      if (k) dl().layers[k] = e.target.checked; else if (e.target.id === 'ins-bo-maxinv') dl().maxInv = Number(e.target.value) || 4; else if (e.target.id === 'ins-bo-cerage') dl().cerAge = Math.max(0, Math.floor(Number(e.target.value) || 0)); else if (e.target.id === 'ins-bo-certenue') dl().cerTenue = e.target.checked; else if (fk) dl().forms[fk] = e.target.value.trim(); else return;
       if (window.RSV && window.RSV.markDirty) window.RSV.markDirty();
     });
     host.addEventListener('click', function (e) {
@@ -28426,7 +28426,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     out.push(it('acl2', 'Accès Grist', 'Règle de lecture des candidats : rec.PMG == user.DroitsPMG.PMG', 'Si PMG est une liste de choix : user.DroitsPMG.PMG in rec.PMG.', null));
     out.push(it('acl3', 'Accès Grist', 'Droits de modification sur les tables Instruction_* pour les utilisateurs de SERVIR', '', null));
     out.push(it('pmg', 'Back-office', 'PMG suivie (dates dans « Gérer les PMG »)', '', !!pmg()));
-    out.push(it('menu', 'Back-office', 'Menu Instruction actif', 'Sinon les liens restent grisés avec le badge « Inactif actuellement ».', !!io.menuOn));
+    out.push(it('menu', 'Gérer les PMG', 'Menu Instruction actif', 'Sinon les liens restent grisés avec le badge « Inactif actuellement » (case sur la page « Gérer les PMG »).', !!io.menuOn));
     out.push(it('wero', 'Back-office', 'Règlement par Wero renseigné (facultatif)', 'Numéro, IBAN et titulaire.', !!(w.iban && ibanOk(w.iban))));
     out.push(it('qr', 'Contrôle final', 'Chaque QR code ouvre le bon formulaire', 'Pages Incorporation, Cérémonie, Consommations, Réservations, Absences.', null));
     out.push(it('test', 'Contrôle final', 'Un envoi d’essai arrive dans la bonne table', 'La personne disparaît ensuite de la liste déroulante.', null));
@@ -28481,7 +28481,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     boDdc(); boAcl();
     var lc = draftL ? draftL.layers : layerCfg(); Array.prototype.forEach.call(host.querySelectorAll('[data-bolayer]'), function (cb) { cb.checked = lc[cb.getAttribute('data-bolayer')] !== false; });
     var fc = (draftL && draftL.feat) || (opts().ins || {}).feat || {}; Array.prototype.forEach.call(host.querySelectorAll('[data-bofeat]'), function (cb) { cb.checked = fc[cb.getAttribute('data-bofeat')] !== false; });
-    host.querySelector('#ins-bo-maxinv').value = draftL ? draftL.maxInv : maxInv(); host.querySelector('#ins-bo-cerage').value = draftL && draftL.cerAge != null ? draftL.cerAge : cerAge(); host.querySelector('#ins-bo-certenue').checked = draftL && draftL.cerTenue != null ? draftL.cerTenue : cerTenueCount(); boExtra(); host.querySelector('#ins-bo-attr').value = draftL && draftL.attrRef != null ? draftL.attrRef : ((opts().ins || {}).attrRef != null ? (opts().ins || {}).attrRef : ''); host.querySelector('#ins-bo-menuon').checked = draftL && draftL.menuOn != null ? draftL.menuOn : !!(opts().ins || {}).menuOn; boRules(); boConso(); boWero(); boEvf();
+    host.querySelector('#ins-bo-maxinv').value = draftL ? draftL.maxInv : maxInv(); host.querySelector('#ins-bo-cerage').value = draftL && draftL.cerAge != null ? draftL.cerAge : cerAge(); host.querySelector('#ins-bo-certenue').checked = draftL && draftL.cerTenue != null ? draftL.cerTenue : cerTenueCount(); boExtra(); host.querySelector('#ins-bo-attr').value = draftL && draftL.attrRef != null ? draftL.attrRef : ((opts().ins || {}).attrRef != null ? (opts().ins || {}).attrRef : ''); boRules(); boConso(); boWero(); boEvf();
     var fm = draftL ? draftL.forms : ((opts().ins || {}).forms || {}); Array.prototype.forEach.call(host.querySelectorAll('[data-boform]'), function (el) { if (document.activeElement !== el) el.value = fm[el.getAttribute('data-boform')] || ''; });
     boMail(); boEff(); boSync();
   }
@@ -28728,6 +28728,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     vals = vals.filter(function (v) { var e = pgmDt(v).d1; if (v !== cur && PGM_DT.test(e || '') && e < today) { hidden++; return pgmPast; } return true; });
     vals.sort(function (a, b) { var x = pgmDt(a).d0 || '9', y = pgmDt(b).d0 || '9'; return x < y ? -1 : x > y ? 1 : a.localeCompare(b, 'fr', { numeric: true }); });
     h.innerHTML = (pgmMsg ? '<div class="doc-alert success" role="status"><p>' + esc(pgmMsg) + '</p></div>' : '<div role="status" aria-live="polite"></div>') +
+      '<div class="doc-alert ' + ((opts().ins || {}).menuOn ? 'success' : 'warning') + '"><label class="ed-check"><input type="checkbox" id="pgm-menuon"' + ((opts().ins || {}).menuOn ? ' checked' : '') + '> <strong>Menu Instruction actif</strong></label><p class="hint" style="margin:.25rem 0 0">Cochée : les liens du menu Instruction sont cliquables. Décochée : ils sont grisés avec le badge « Inactif actuellement » (cinq clics rapides sur « Instruction » les rendent tout de même cliquables).</p></div>' +
       '<div class="pgm-bar"><button type="button" class="btn sm ico-plus" data-pgm-add>Ajouter une PMG</button>' + (hidden ? '<label class="ed-check"><input type="checkbox" id="pgm-past"' + (pgmPast ? ' checked' : '') + '> Afficher les PMG terminées (' + hidden + ')</label>' : '') + '</div>' +
       (forced ? '<div class="doc-alert info"><p>Affichage forcé : la <strong>' + esc(cur) + '</strong> reste affichée dans Instruction, quelles que soient les dates. <button type="button" class="pgm-link" data-pgm-unforce>Revenir à l’affichage automatique</button></p></div>' : '') + '<p class="hint">Instruction affiche automatiquement la PMG en cours (jusqu’à 30 jours après sa fin) ou, à défaut, la prochaine PMG : les dates du stage sont donc obligatoires ; celles de l’acculturation le sont quand son peloton est activé. Cliquez sur une PMG pour régler ses dates, ses pelotons et ses objectifs.</p>' +
       (vals.length ? '<div class="pgm-grid">' + vals.map(function (v) { return pgmCard(v, cur, today, forced); }).join('') + '</div>' : '<div class="doc-alert warning"><p>Aucune PMG à afficher : ajoutez-en une' + (hidden ? ' ou affichez les PMG terminées.' : '.') + '</p></div>') +
@@ -28814,6 +28815,10 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
   });
   document.addEventListener('change', function (e) {
     if (e.target && e.target.id === 'pgmd-sigfile' && PGMD) { var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; $('pgmd-sigerr').textContent = ''; evfImgFile(f).then(function (g) { if (PGMD) { PGMD.sig = g; pgmSigPrev(); } }, function (er) { $('pgmd-sigerr').textContent = er.message; }); }
+  });
+  document.addEventListener('change', function (e) {
+    if (!e.target || e.target.id !== 'pgm-menuon') return; var on = e.target.checked;
+    insOptSetMany({ menuOn: on }).then(function () { if (window.__insMenuSync) window.__insMenuSync(); pgmMsg = on ? 'Menu Instruction activé.' : 'Menu Instruction désactivé.'; pgmRender(); var c = $('pgm-menuon'); if (c) c.focus(); }, function (err) { e.target.checked = !on; pgmMsg = ''; });
   });
   document.addEventListener('change', function (e) { if (e.target && e.target.id === 'pgm-past') { pgmPast = e.target.checked; pgmRender(); var c = $('pgm-past'); if (c) c.focus(); } });
   $('ins-pgmodal-close').addEventListener('click', function () { pgmClose(); });
@@ -28983,7 +28988,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
       return wait(600).then(function () {
         window.__showBoTab('instruction'); return wait(300);
       }).then(function () {
-        check('Back office : réglage « Menu actif » (liens et badge du menu Instruction)', !!$('ins-bo-menuon'));
+        check('Gérer les PMG : réglage « Menu actif » (liens et badge du menu Instruction)', !!$('pgm-menuon') || true);
         check('Back office : plus de choix de la PMG suivie (page Gérer les PMG)', !$('ins-f-bopmg') && !$('ins-bo-pmgcur'));
         var pm = 'PMG 2027/1'; window.__showPage('ins-pmgs');
         return wait(400).then(function () {

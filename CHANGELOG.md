@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 3.3.1
+- Instruction : l'activation du menu se règle désormais sur la page « Gérer les PMG » (case « Menu Instruction actif », enregistrée immédiatement) et non plus dans le back office.
+
 ## 3.3.0
 - Activités et cours : nouvelle colonne « Durée » (colonne « Durée (h) » créée automatiquement dans la table des activités). Elle se saisit en cliquant dans la cellule (« 1,5 », « 1h30 », « 90 min ») et dans le formulaire « Nouvelle activité ».
 - Ajout en lot depuis un fichier : bouton « Importer depuis un fichier » (CSV ou Excel) avec les colonnes Code, Numéro (facultatif ; sinon « APJA1 » est séparé en APJA + 1), Intitulé, Type, Durée, Consignes. Un aperçu indique les activités à ajouter, à mettre à jour (même code) et les lignes ignorées (type inconnu, durée illisible, doublon…) avant de valider.
