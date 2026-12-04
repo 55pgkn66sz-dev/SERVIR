@@ -3120,6 +3120,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
       </div>
       <div class="count" id="ac-count" aria-live="polite"></div>
       <div class="tb-actions">
+        <button type="button" class="btn secondary btn-ghost btn-iconly ico-upload" data-ap="impact" title="Ajouter ou mettre à jour des activités depuis un fichier (CSV, Excel)">Importer depuis un fichier</button>
         <button type="button" class="btn secondary sm" data-ap="prop"><span class="fr-icon-team-line fr-icon--sm" aria-hidden="true"></span> Proposer une répartition des cours</button>
         <button type="button" class="btn sm ico-plus" data-ap="new">Nouvelle activité</button>
       </div>
@@ -4361,7 +4362,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
 </div>
 
 <footer class="widget-footer" role="contentinfo">
-  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.2.5</span></p>
+  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.3.0</span></p>
   <div class="widget-footer__links">
   <button type="button" id="footer-access" class="fr-link fr-icon-user-add-line fr-link--icon-left" aria-haspopup="dialog" title="Demander l'accès à SERVIR">Demander l'accès</button>
   <button type="button" id="footer-contact" class="fr-link fr-icon-mail-line fr-link--icon-left" aria-haspopup="dialog" title="Contacter l'équipe projet">Contacter l'équipe projet</button>
@@ -24437,7 +24438,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
   var PDEF = {
     prog: { name: 'Instruction_Progression', usage: 'Progression : occurrences, récurrences et permanences (onglet Progression)', cols: [['PMG', 'Text'], ['Debut', 'DateTime:Europe/Paris', 'Début'], ['Fin', 'DateTime:Europe/Paris'], ['Code', 'Text'], ['Intitule', 'Text', 'Intitulé'],
       ['Type', 'Choice', 'Type', PTYPES], ['Lieu', 'Text'], ['Consignes', 'Text'], ['Encadrement', 'RefList:' + CT], ['Apprenants', 'ChoiceList', 'Apprenants', []], ['Reprise_19h', 'Ref:' + CT, 'Reprise à 19 h']] },
-    act: { name: 'Instruction_Activites', usage: 'Catalogue des activités (code, intitulé, cadres désignés)', cols: [['PMG', 'Text'], ['Code', 'Text'], ['Numero', 'Text', 'Numéro'], ['Intitule', 'Text', 'Intitulé'], ['Type', 'Choice', 'Type', PTYPES], ['Cadres_designes', 'RefList:' + CT, 'Cadres désignés'], ['Consignes', 'Text'], ['Masquer_stagiaires', 'Bool', 'Masquer aux stagiaires']] },
+    act: { name: 'Instruction_Activites', usage: 'Catalogue des activités (code, intitulé, cadres désignés)', cols: [['PMG', 'Text'], ['Code', 'Text'], ['Numero', 'Text', 'Numéro'], ['Intitule', 'Text', 'Intitulé'], ['Type', 'Choice', 'Type', PTYPES], ['Cadres_designes', 'RefList:' + CT, 'Cadres désignés'], ['Consignes', 'Text'], ['Masquer_stagiaires', 'Bool', 'Masquer aux stagiaires'], ['Duree', 'Numeric', 'Durée (h)']] },
     jour: { name: 'Instruction_Journees', usage: 'Informations générales du jour (bandeau de la progression et de la FSJ)', cols: [['PMG', 'Text'], ['Date', 'Date'], ['Informations', 'Text']] },
     elj: { name: 'Instruction_Eleves_jour', usage: 'Élèves de jour : un stagiaire par peloton et un pour la compagnie, chaque jour (FSJ)', cols: [['PMG', 'Text'], ['Date', 'Date'], ['Peloton', 'Text'], ['Stagiaire', 'Text', 'Stagiaire (clé)'], ['Nom', 'Text']] },
     eff: { name: 'Instruction_Effets', usage: 'Effets commandés : remises (page eTuteur) ; les encaissements sont dans Instruction_Reglements', cols: [['PMG', 'Text'], ['Stagiaire', 'Text', 'Personne (clé)'], ['Type', 'Choice', 'Type', ['Paiement', 'Remise']], ['Article', 'Text'], ['Montant', 'Numeric'], ['Date', 'Date']] },
@@ -26401,7 +26402,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
   }
   var ACTC = null;
   function actList() { if (ACTC && ACTC.t === PL.act) return ACTC.l; var l = actList0(); ACTC = { t: PL.act, l: l, k: {} }; l.forEach(function (a) { var k1 = loose(a.code), k2 = 'b:' + loose(a.base); if (!ACTC.k[k1]) ACTC.k[k1] = a; if (!ACTC.k[k2]) ACTC.k[k2] = a; }); setTimeout(function () { ACTC = null; }, 0); return l; }
-  function actList0() { return PL.act ? PL.act.rows.filter(function (r) { return inPmg('act', r); }).map(function (r) { var c0 = tx(pv('act', r, 'Code')), n0 = tx(pv('act', r, 'Numero')); return { id: r.id, code: c0 + n0, base: c0, num: n0, hide: pv('act', r, 'Masquer_stagiaires') === true, intit: tx(pv('act', r, 'Intitule')), type: tx(pv('act', r, 'Type')), cads: lst(pv('act', r, 'Cadres_designes')).map(Number).filter(Boolean), cons: tx(pv('act', r, 'Consignes')) }; }).sort(function (a, b) { return a.base.localeCompare(b.base, 'fr', { numeric: true }) || a.num.localeCompare(b.num, 'fr', { numeric: true }); }) : []; }
+  function actList0() { return PL.act ? PL.act.rows.filter(function (r) { return inPmg('act', r); }).map(function (r) { var c0 = tx(pv('act', r, 'Code')), n0 = tx(pv('act', r, 'Numero')); return { id: r.id, code: c0 + n0, base: c0, num: n0, hide: pv('act', r, 'Masquer_stagiaires') === true, dur: typeof pv('act', r, 'Duree') === 'number' && pv('act', r, 'Duree') > 0 ? pv('act', r, 'Duree') : 0, intit: tx(pv('act', r, 'Intitule')), type: tx(pv('act', r, 'Type')), cads: lst(pv('act', r, 'Cadres_designes')).map(Number).filter(Boolean), cons: tx(pv('act', r, 'Consignes')) }; }).sort(function (a, b) { return a.base.localeCompare(b.base, 'fr', { numeric: true }) || a.num.localeCompare(b.num, 'fr', { numeric: true }); }) : []; }
   function actByCode(code) { var k = loose(code); if (!k) return null; actList(); return ACTC.k[k] || ACTC.k['b:' + k] || null; }
   function hiddenForStg(o) { var a = actByCode(o.code); return FSJ_HIDE.indexOf(o.code.toUpperCase()) !== -1 || !!(a && a.hide); }
   var EYE_OFF = '<span class="fr-icon-eye-off-line fr-icon--sm pg-eye" aria-hidden="true"></span>';
@@ -26972,6 +26973,19 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     if (pk != null) { var pp = pk.split('|'), itx = P2.items[Number(pp[0])], jx = Number(pp[1]); itx.picks[jx] = Number(t.value) || 0; itx.picks.forEach(function (id, q) { if (q !== jx && id && id === itx.picks[jx]) itx.picks[q] = 0; }); itx.on = itx.picks.some(Boolean); renderProp(); }
   });
   function fmtH(h) { return String(Math.round(h * 10) / 10).replace('.', ','); }
+  // Durée d'une activité (en heures, décimales) : saisie « 1,5 », « 1h30 », « 90 min »… ; affichage « 1 h 30 ».
+  function parseDur(v) {
+    var t = String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g, ' ').replace(',', '.'); if (!t) return { v: 0 };
+    var m = /^(\d+(?:\.\d+)?)\s*(?:h|heures?)\s*(?:(\d{1,2})\s*(?:min|mn|m)?)?$/.exec(t), r;
+    if (m) r = Number(m[1]) + (m[2] ? Number(m[2]) / 60 : 0);
+    else if ((m = /^(\d+(?:\.\d+)?)\s*(?:min|mn|minutes?)$/.exec(t))) r = Number(m[1]) / 60;
+    else if ((m = /^(\d+):(\d{2})$/.exec(t))) r = Number(m[1]) + Number(m[2]) / 60;
+    else if (/^\d+(?:\.\d+)?$/.test(t)) r = Number(t);
+    else return { err: 'Durée illisible (« ' + String(v).trim() + ' ») : écrivez par exemple 1,5, 1h30 ou 90 min.' };
+    if (!(r > 0) || r > 100) return { err: 'La durée doit être comprise entre 1 minute et 100 heures.' };
+    return { v: Math.round(r * 60) / 60 };
+  }
+  function fmtDur(h) { if (!(h > 0)) return ''; var mn = Math.round(h * 60), hh = Math.floor(mn / 60), mm = mn % 60; return hh ? hh + ' h' + (mm ? ' ' + (mm < 10 ? '0' : '') + mm : '') : mm + ' min'; }
   function actTypeKey(type) { var tg = typeGrp(type), l = tg ? tg.label : ''; return l === 'Autres formateurs' ? 'cours' : l === 'Formateurs IP' ? 'ip' : l === 'Formateurs secourisme' ? 'sec' : ''; }
   function actOk(a) {
     if (AP.econs === a.id || (AP.cell && AP.cell.id === a.id) || AP.des === a.id) return true;
@@ -27003,7 +27017,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     return actCads(e, vA, vv) + '<div class="cf-field ins-full"><label for="ac-cons">Consignes aux stagiaires</label><textarea class="textarea" id="ac-cons" rows="3">' + esc(e ? e.cons : '') + '</textarea></div>';
   }
   function actConsRow(a, inGrp) {
-    return '<tr class="ac-cedit ac-note' + (inGrp ? ' ac-sub' : '') + '" data-k="cons" data-id="' + a.id + '"><td colspan="6"><label class="fr-sr-only" for="ac-econs">Consignes de « ' + esc(a.code) + ' »</label><textarea class="textarea" id="ac-econs" rows="2" placeholder="Consignes aux stagiaires">' + esc(a.cons) + '</textarea>' +
+    return '<tr class="ac-cedit ac-note' + (inGrp ? ' ac-sub' : '') + '" data-k="cons" data-id="' + a.id + '"><td colspan="7"><label class="fr-sr-only" for="ac-econs">Consignes de « ' + esc(a.code) + ' »</label><textarea class="textarea" id="ac-econs" rows="2" placeholder="Consignes aux stagiaires">' + esc(a.cons) + '</textarea>' +
       '<div class="ac-ceact"><button type="button" class="btn sm" data-pm="save-cons">Enregistrer</button><button type="button" class="btn secondary sm" data-pm="cancel-cons">Annuler</button></div><div class="ac-rep" id="ac-rep"></div></td></tr>';
   }
   function consPlan(a, v) { var pl = updPlan(a, { code: a.code, intit: a.intit, cons: v, cads: a.cads }); if (pl) { pl.on = ['cons']; pl.force = false; } return pl; }
@@ -27023,6 +27037,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     var vA = { code: '', base: '', intit: '', type: actTypes()[0] || 'Cours' }, vv = volunteersFor(vA);
     return '<div class="ins-dform">' + fld('ac-code', 'Code', '<input class="input" id="ac-code" autocomplete="off" placeholder="ex. APJA">', true) + fld('ac-num', 'Numéro', '<input class="input" id="ac-num" autocomplete="off" placeholder="ex. 1 (code de la progression : APJA1)">') + fld('ac-intit', 'Intitulé', '<input class="input" id="ac-intit" autocomplete="off">', true) +
       fld('ac-type', 'Type', '<select class="select" id="ac-type">' + opt(actTypes(vA.type), vA.type) + '</select>') +
+      '<div class="cf-field"><label for="ac-dur">Durée</label><input class="input" id="ac-dur" autocomplete="off" placeholder="ex. 1h30 ou 1,5"><p class="hint" style="margin:.25rem 0 0">Durée prévue de l’activité (facultatif).</p></div>' +
       '<div class="cf-field" style="align-self:end"><label class="ed-check"><input type="checkbox" id="ac-hide"> ' + EYE_OFF + ' Masquer aux stagiaires</label><p class="hint" style="margin:0">Non affichée dans la FSJ stagiaires.</p></div>' +
       actCadsCons(null, vA, vv) + '</div><div id="ac-newerr"></div>' +
       '<div class="cf-actions"><button type="button" class="btn" data-pm="save-newact">Ajouter l’activité</button><button type="button" class="btn secondary" data-pm="close">Annuler</button></div>';
@@ -27033,11 +27048,76 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
   }
   function saveNewAct(btn) {
     var o = { PMG: pmg(), Code: $('ac-code').value.trim().toUpperCase(), Numero: $('ac-num').value.trim().toUpperCase(), Intitule: $('ac-intit').value.trim(), Type: $('ac-type').value, Cadres_designes: refList(cadPicked('ac')), Consignes: $('ac-cons').value.trim(), Masquer_stagiaires: $('ac-hide').checked };
+    var pdn = parseDur($('ac-dur').value); if (pdn.v) o.Duree = pdn.v;
     var eh = $('ac-newerr'), al = function (t) { eh.innerHTML = '<div class="doc-alert error" role="alert"><p>' + esc(t) + '</p></div>'; };
-    var err = !o.Code || !o.Intitule ? 'Le code et l’intitulé sont obligatoires.' : actList().some(function (x) { return loose(x.code) === loose(o.Code + o.Numero); }) ? 'Le code ' + o.Code + o.Numero + ' existe déjà.' : '';
+    var err = pdn.err ? pdn.err : !o.Code || !o.Intitule ? 'Le code et l’intitulé sont obligatoires.' : actList().some(function (x) { return loose(x.code) === loose(o.Code + o.Numero); }) ? 'Le code ' + o.Code + o.Numero + ' existe déjà.' : '';
     if (err) return al(err); eh.innerHTML = '';
     btn.disabled = true; btn.textContent = 'Enregistrement…';
     return actCols().then(function () { return actWrite([['AddRecord', PL.act.tableId, null, pf('act', o)]]); }).then(function () { closeP(); AP.msg = 'Activité « ' + o.Code + o.Numero + ' » ajoutée.'; renderActs(); }).catch(function (e2) { if (window.console) console.error('Activité non enregistrée', e2); btn.disabled = false; btn.textContent = 'Ajouter l’activité'; al('Enregistrement impossible : ' + ((e2 && e2.message) || e2) + '.'); });
+  }
+  // Import en lot d'activités depuis un fichier (CSV / Excel) : colonnes Code, Numéro (facultatif), Intitulé, Type, Durée, Consignes.
+  function actCsv(text) {
+    text = String(text || '').replace(/^\uFEFF/, ''); var first = text.split(/\r\n|\r|\n/, 1)[0] || '', cnt = function (d) { return first.split(d).length; }, delim = cnt('\t') > 1 && cnt('\t') >= cnt(';') ? '\t' : cnt(';') > cnt(',') ? ';' : ',', rows = [], row = [], f = '', q = false;
+    for (var i = 0; i < text.length; i++) { var ch = text[i]; if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; } else if (ch === '"') q = true; else if (ch === delim) { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(f); f = ''; rows.push(row); row = []; } else f += ch; }
+    if (f !== '' || row.length) { row.push(f); rows.push(row); } return rows.filter(function (r) { return r.some(function (x) { return String(x).trim() !== ''; }); });
+  }
+  function impActPick() {
+    var i = document.createElement('input'); i.type = 'file'; i.accept = window.__TABLE_ACCEPT || '.csv,.xlsx,.xls,.ods';
+    i.onchange = function () { if (i.files && i.files[0]) impActRead(i.files[0]); }; i.click();
+  }
+  function impActRead(file) {
+    AP.err = ''; AP.msg = '';
+    var read = window.__readTableText ? window.__readTableText(file) : Promise.reject(new Error('lecteur de fichier indisponible'));
+    return read.then(function (text) {
+      var rows = actCsv(text); if (rows.length < 2) throw new Error('fichier vide ou sans ligne de données');
+      var hk = rows[0].map(function (h) { return loose(String(h)); });
+      function ix(names) { for (var k = 0; k < names.length; k++) { var j = hk.indexOf(names[k]); if (j !== -1) return j; } return -1; }
+      var iC = ix(['code', 'code activite', 'activite']), iN = ix(['numero', 'n', 'no', 'num']), iI = ix(['intitule', 'libelle', 'intitule de l activite', 'designation']), iT = ix(['type', 'categorie']), iD = ix(['duree', 'duree h', 'duree (h)', 'duree en heures', 'heures']), iK = ix(['consignes', 'consigne']);
+      if (iC < 0) throw new Error('colonne « Code » introuvable (colonnes attendues : Code, Numéro, Intitulé, Type, Durée, Consignes)');
+      if (iI < 0 && iD < 0) throw new Error('il faut au moins une colonne « Intitulé » ou « Durée »');
+      var types = actTypes(), tmap = {}; types.forEach(function (t) { tmap[loose(t)] = t; });
+      var add = [], upd = [], errs = [], seen = {};
+      rows.slice(1).forEach(function (r, n) {
+        var ln = n + 2, code = String(r[iC] || '').trim().toUpperCase(), num = iN >= 0 ? String(r[iN] || '').trim().toUpperCase() : '';
+        if (!code) { errs.push('ligne ' + ln + ' : code manquant'); return; }
+        if (iN < 0) { var sp = /^(.*?[A-Za-z])(\d+)$/.exec(code); if (sp) { code = sp[1]; num = sp[2]; } }
+        var full = code + num; if (seen[loose(full)]) { errs.push('ligne ' + ln + ' : code ' + full + ' en double dans le fichier'); return; } seen[loose(full)] = 1;
+        var intit = iI >= 0 ? String(r[iI] || '').trim() : '', ty = iT >= 0 ? String(r[iT] || '').trim() : '', ds = iD >= 0 ? String(r[iD] || '').trim() : '', cons = iK >= 0 ? String(r[iK] || '').trim() : '';
+        var pd = ds ? parseDur(ds) : { v: 0 }; if (pd.err) { errs.push('ligne ' + ln + ' (' + full + ') : ' + pd.err); return; }
+        var tv = ''; if (ty) { tv = tmap[loose(ty)]; if (!tv) { errs.push('ligne ' + ln + ' (' + full + ') : type « ' + ty + ' » inconnu (' + types.join(', ') + ')'); return; } }
+        var ex = actList().filter(function (x) { return loose(x.code) === loose(full); })[0];
+        if (ex) {
+          var rec = {}, ch = [];
+          if (pd.v && pd.v !== ex.dur) { rec.Duree = pd.v; ch.push('durée ' + fmtDur(pd.v)); }
+          if (intit && intit !== ex.intit) { rec.Intitule = intit; ch.push('intitulé'); }
+          if (tv && tv !== ex.type) { rec.Type = tv; ch.push('type'); }
+          if (cons && cons !== ex.cons) { rec.Consignes = cons; ch.push('consignes'); }
+          if (ch.length) upd.push({ id: ex.id, code: ex.code, rec: rec, ch: ch });
+        } else {
+          if (!intit) { errs.push('ligne ' + ln + ' (' + full + ') : activité nouvelle sans intitulé'); return; }
+          var o = { PMG: pmg(), Code: code, Numero: num, Intitule: intit, Type: tv || types[0] || 'Cours', Consignes: cons }; if (pd.v) o.Duree = pd.v; add.push({ code: full, rec: o });
+        }
+      });
+      PM = { kind: 'impact', add: add, upd: upd, errs: errs, name: file.name };
+      $('ins-pmodal-body').innerHTML = impActHtml(); openP('Importer des activités', file.name);
+    }).catch(function (e) { AP.err = 'Import impossible : ' + ((e && e.message) || e) + '.'; renderActs(); });
+  }
+  function impActHtml() {
+    var P = PM, n = P.add.length + P.upd.length, lst = function (a, f) { return a.length ? '<ul class="hint" style="margin:.25rem 0 .75rem">' + a.slice(0, 12).map(f).join('') + (a.length > 12 ? '<li>… et ' + (a.length - 12) + ' autre' + (a.length - 12 > 1 ? 's' : '') + '</li>' : '') + '</ul>' : ''; };
+    return '<p><strong>' + P.add.length + '</strong> activité' + (P.add.length > 1 ? 's' : '') + ' à ajouter, <strong>' + P.upd.length + '</strong> à mettre à jour' + (P.errs.length ? ', <strong>' + P.errs.length + '</strong> ligne' + (P.errs.length > 1 ? 's' : '') + ' ignorée' + (P.errs.length > 1 ? 's' : '') : '') + '.</p>' +
+      (P.add.length ? '<p style="margin:0"><strong>À ajouter</strong></p>' + lst(P.add, function (x) { return '<li>' + esc(x.code) + ' · ' + esc(x.rec.Intitule) + (x.rec.Duree ? ' · ' + esc(fmtDur(x.rec.Duree)) : '') + '</li>'; }) : '') +
+      (P.upd.length ? '<p style="margin:0"><strong>À mettre à jour</strong></p>' + lst(P.upd, function (x) { return '<li>' + esc(x.code) + ' : ' + esc(x.ch.join(', ')) + '</li>'; }) : '') +
+      (P.errs.length ? '<div class="doc-alert error" role="alert"><p>Lignes ignorées :</p>' + lst(P.errs, function (x) { return '<li>' + esc(x) + '</li>'; }) + '</div>' : '') +
+      '<div class="cf-actions">' + (n ? '<button type="button" class="btn" data-pm="imp-ok">Importer (' + n + ')</button>' : '') + '<button type="button" class="btn secondary" data-pm="close">' + (n ? 'Annuler' : 'Fermer') + '</button></div>';
+  }
+  function impActGo(btn) {
+    var P = PM; if (!P || P.kind !== 'impact') return; btn.disabled = true; btn.textContent = 'Import en cours…';
+    var acts = P.add.map(function (x) { return ['AddRecord', PL.act.tableId, null, pf('act', x.rec)]; });
+    return actCols().then(function () {
+      acts = P.add.map(function (x) { return ['AddRecord', PL.act.tableId, null, pf('act', x.rec)]; }).concat(P.upd.map(function (x) { return ['UpdateRecord', PL.act.tableId, x.id, pf('act', x.rec)]; }));
+      return actWrite(acts);
+    }).then(function () { var na = P.add.length, nu = P.upd.length; closeP(); AP.msg = 'Import terminé : ' + na + ' activité' + (na > 1 ? 's' : '') + ' ajoutée' + (na > 1 ? 's' : '') + ', ' + nu + ' mise' + (nu > 1 ? 's' : '') + ' à jour' + (P.errs.length ? ' (' + P.errs.length + ' ligne' + (P.errs.length > 1 ? 's' : '') + ' ignorée' + (P.errs.length > 1 ? 's' : '') + ')' : '') + '.'; renderActs(); })
+      .catch(function (e) { btn.disabled = false; btn.textContent = 'Importer'; AP.err = 'Import impossible : ' + ((e && e.message) || e) + '.'; closeP(); renderActs(); });
   }
   function repFresh() { AP.rp = { on: true, mode: 'future', set: false, pick: {}, pl: null }; }
   function repElig(pl) { return pl.occ.filter(function (o) { return pl.fields.some(function (f) { return !updSame(f, o, pl.nw); }); }).sort(function (a, b) { return a.d0 - b.d0; }); }
@@ -27070,10 +27150,14 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
   }
   function delRow(a, inGrp) {
     var n = progList().filter(function (o) { var x = !o.perm && actByCode(o.code); return x && x.id === a.id; }).length;
-    return '<tr class="ac-delrow' + (inGrp ? ' ac-sub' : '') + '"><td colspan="6"><span>Supprimer « ' + esc(a.code) + ' » du catalogue ?' + (n ? ' ' + n + ' occurrence' + (n > 1 ? 's' : '') + ' de la progression utilise' + (n > 1 ? 'nt' : '') + ' ce code : elle' + (n > 1 ? 's sont conservées' : ' est conservée') + '.' : '') + '</span><button type="button" class="btn danger sm" data-pm="del-ok" data-id="' + a.id + '">Supprimer</button><button type="button" class="btn secondary sm" data-pm="del-no">Annuler</button></td></tr>';
+    return '<tr class="ac-delrow' + (inGrp ? ' ac-sub' : '') + '"><td colspan="7"><span>Supprimer « ' + esc(a.code) + ' » du catalogue ?' + (n ? ' ' + n + ' occurrence' + (n > 1 ? 's' : '') + ' de la progression utilise' + (n > 1 ? 'nt' : '') + ' ce code : elle' + (n > 1 ? 's sont conservées' : ' est conservée') + '.' : '') + '</span><button type="button" class="btn danger sm" data-pm="del-ok" data-id="' + a.id + '">Supprimer</button><button type="button" class="btn secondary sm" data-pm="del-no">Annuler</button></td></tr>';
   }
   function actCell(a, f) {
     var c = AP.cell;
+    if (f === 'duree') {
+      if (c && c.id === a.id && c.f === f) return '<td><div class="ac-ce" data-ce="duree"><input class="input ac-ce__d" id="ac-ce1" value="' + esc(a.dur ? fmtDur(a.dur) : '') + '" aria-label="Durée" placeholder="ex. 1h30" autocomplete="off" style="width:6rem"></div></td>';
+      return '<td class="ac-cell" data-cell="duree" data-id="' + a.id + '" tabindex="0" title="Cliquer pour saisir la durée (ex. 1,5 ou 1h30)">' + (a.dur ? esc(fmtDur(a.dur)) : '<span class="tag grey">À saisir</span>') + '</td>';
+    }
     if (c && c.id === a.id && c.f === f) return '<td><div class="ac-ce" data-ce="' + f + '">' + (f === 'code' ? '<input class="input ac-ce__c" id="ac-ce1" value="' + esc(a.base) + '" aria-label="Code" placeholder="Code" autocomplete="off"><input class="input ac-ce__n" id="ac-ce2" value="' + esc(a.num) + '" aria-label="Numéro" placeholder="N°" autocomplete="off">' : '<input class="input ac-ce__i" id="ac-ce1" value="' + esc(a.intit) + '" aria-label="Intitulé" autocomplete="off"><select class="select ac-ce__t" id="ac-ce-type" aria-label="Type">' + opt(actTypes(a.type), a.type) + '</select>') + '<div class="ac-rep" id="ac-rep"></div></div></td>';
     return '<td class="ac-cell" data-cell="' + f + '" data-id="' + a.id + '" tabindex="0" title="Cliquer pour modifier">' + esc(f === 'code' ? a.code : a.intit) + '</td>';
   }
@@ -27082,7 +27166,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     if (c.f === 'code') nw.code = v1.trim().toUpperCase() + v2.trim().toUpperCase(); else nw.intit = v1.trim();
     var pl = updPlan(a, nw); if (pl) pl.on = pl.fields.slice(); return { pl: pl, nw: nw };
   }
-  function cellRep() { var c = AP.cell, a = c && actList().filter(function (x) { return x.id === c.id; })[0]; if (a) repUpdate(a, cellPlan(a).nw); }
+  function cellRep() { var c = AP.cell; if (c && c.f === 'duree') return; var a = c && actList().filter(function (x) { return x.id === c.id; })[0]; if (a) repUpdate(a, cellPlan(a).nw); }
   function startEditCell(id, f) {
     if (!actList().some(function (x) { return x.id === id; })) return;
     repFresh(); AP.delId = null; AP.cell = { id: id, f: f }; AP.des = null; AP.econs = null; AP.err = ''; AP.msg = ''; renderActs();
@@ -27091,6 +27175,11 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
   function saveCell() {
     var c = AP.cell; if (!c) return; var a = actList().filter(function (x) { return x.id === c.id; })[0]; if (!a) { AP.cell = null; return renderActs(); }
     var v1 = ($('ac-ce1') || {}).value || '', v2 = ($('ac-ce2') || {}).value || '', rec = {}, full = a.code, occ = repActs();
+    if (c.f === 'duree') {
+      var pd = parseDur(v1); AP.cell = null; if (pd.err) { AP.err = pd.err; return renderActs(); }
+      if ((pd.v || 0) === (a.dur || 0)) return renderActs();
+      return saveAct({ Duree: pd.v || null }, [], a.id, a.code);
+    }
     if (c.f === 'code') {
       var cd = v1.trim().toUpperCase(), nm = v2.trim().toUpperCase(); full = cd + nm; AP.cell = null;
       if (!cd) { AP.err = 'Le code est obligatoire.'; return renderActs(); } if (full === a.code) return renderActs();
@@ -27110,7 +27199,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
   function desSync() { var a = actList().filter(function (x) { return x.id === AP.des; })[0]; if (a) repUpdate(a, { code: a.code, intit: a.intit, cons: a.cons, cads: cadPicked('des') }); }
   function desRow(a, h) {
     var vv = volunteersFor(a);
-    return '<tr class="ac-main ac-des ac-open" data-k="des" data-id="' + a.id + '"><td>' + esc(a.code) + '</td><td colspan="5"><div class="ac-des__h"><strong>' + esc(a.intit) + '</strong><span class="hint">Cadres désignés · ' + fmtH(h) + ' h planifiées</span></div>' +
+    return '<tr class="ac-main ac-des ac-open" data-k="des" data-id="' + a.id + '"><td>' + esc(a.code) + '</td><td colspan="6"><div class="ac-des__h"><strong>' + esc(a.intit) + '</strong><span class="hint">Cadres désignés · ' + fmtH(h) + ' h planifiées</span></div>' +
       '<div id="ac-dpick">' + cadPicker('des', a.cads, null, null, vv ? vv.ids : [], null, { type: a.type, split: true }) + '</div><div class="ac-rep" id="ac-rep"></div><div id="ac-err"></div>' +
       '<div class="ac-eact"><button type="button" class="btn sm" data-pm="save-des">Enregistrer</button><button type="button" class="btn secondary sm" data-pm="cancel-des">Annuler</button></div></td></tr>';
   }
@@ -27125,16 +27214,16 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     var hrs = function (l) { return l.reduce(function (s0, a) { return s0 + (plan[a.code.toUpperCase()] || 0); }, 0); };
     var grp = function (key, title, n, h, mx) {
       var shut = !!AP.shut[key];
-      return '<tr class="ac-type"><th scope="rowgroup" colspan="6"><div class="ac-ghead"><button type="button" class="ac-gbtn" data-ap="gtog" data-g="' + esc(key) + '" aria-expanded="' + !shut + '"><span class="fr-icon-arrow-' + (shut ? 'right' : 'down') + '-s-line fr-icon--sm" aria-hidden="true"></span> ' + esc(title) + ' <span class="hint" style="display:inline">· ' + n + ' activité' + (n > 1 ? 's' : '') + ' · ' + fmtH(h) + ' h planifiées</span></button>' +
+      return '<tr class="ac-type"><th scope="rowgroup" colspan="7"><div class="ac-ghead"><button type="button" class="ac-gbtn" data-ap="gtog" data-g="' + esc(key) + '" aria-expanded="' + !shut + '"><span class="fr-icon-arrow-' + (shut ? 'right' : 'down') + '-s-line fr-icon--sm" aria-hidden="true"></span> ' + esc(title) + ' <span class="hint" style="display:inline">· ' + n + ' activité' + (n > 1 ? 's' : '') + ' · ' + fmtH(h) + ' h planifiées</span></button>' +
         (mx ? '<span class="ac-load" title="Charge : ' + fmtH(h) + ' h"><i style="width:' + Math.round(h / mx * 100) + '%"></i></span>' : '') + '</div></th></tr>';
     };
     var row = function (a, inGrp) {
       var h = Math.round((plan[a.code.toUpperCase()] || 0) * 10) / 10, sub = inGrp ? ' ac-sub' : '';
-      var desOpen = AP.des === a.id && !shownD, main = '<tr class="' + ['ac-main', sub.trim(), 'ac-has-note'].filter(Boolean).join(' ') + '" data-id="' + a.id + '">' + actCell(a, 'code') + actCell(a, 'intit') + '<td class="ac-cell" data-cell="cad" data-id="' + a.id + '" tabindex="0" title="Cliquer pour désigner les cadres">' + (a.cads.length ? '<span class="tagrow" style="display:flex;flex-wrap:wrap;gap:.25rem">' + a.cads.map(function (id, k) { return '<span class="fr-tag fr-tag--sm' + (k ? '' : ' ins-tag-pon') + '"' + (k ? '' : ' title="Cadre principal"') + '>' + (k ? '' : '★ ') + esc(cadName(cadById(id))) + '</span>'; }).join('') + '</span>' : '<span class="tag orange">Sans cadre</span>') + '</td><td>' + (h > 0 ? String(h).replace('.', ',') + ' h' : '<span class="tag grey">Non planifiée</span>') + '</td><td><button type="button" class="pg-eyebtn" data-pm="hide-act" data-id="' + a.id + '" aria-pressed="' + a.hide + '" title="' + (a.hide ? 'Masquée aux stagiaires (FSJ stagiaires) : cliquer pour l’afficher' : 'Affichée aux stagiaires : cliquer pour la masquer') + '"><span class="fr-icon-eye' + (a.hide ? '-off' : '') + '-line fr-icon--sm" aria-hidden="true"></span><span class="fr-sr-only">' + (a.hide ? 'Afficher ' : 'Masquer ') + esc(a.code) + ' aux stagiaires</span></button></td><td><button type="button" class="btn secondary sm" data-pm="del-ask" data-id="' + a.id + '" aria-label="Supprimer ' + esc(a.code) + '">Supprimer</button></td></tr>';
+      var desOpen = AP.des === a.id && !shownD, main = '<tr class="' + ['ac-main', sub.trim(), 'ac-has-note'].filter(Boolean).join(' ') + '" data-id="' + a.id + '">' + actCell(a, 'code') + actCell(a, 'intit') + '<td class="ac-cell" data-cell="cad" data-id="' + a.id + '" tabindex="0" title="Cliquer pour désigner les cadres">' + (a.cads.length ? '<span class="tagrow" style="display:flex;flex-wrap:wrap;gap:.25rem">' + a.cads.map(function (id, k) { return '<span class="fr-tag fr-tag--sm' + (k ? '' : ' ins-tag-pon') + '"' + (k ? '' : ' title="Cadre principal"') + '>' + (k ? '' : '★ ') + esc(cadName(cadById(id))) + '</span>'; }).join('') + '</span>' : '<span class="tag orange">Sans cadre</span>') + '</td>' + actCell(a, 'duree') + '<td>' + (h > 0 ? String(h).replace('.', ',') + ' h' : '<span class="tag grey">Non planifiée</span>') + '</td><td><button type="button" class="pg-eyebtn" data-pm="hide-act" data-id="' + a.id + '" aria-pressed="' + a.hide + '" title="' + (a.hide ? 'Masquée aux stagiaires (FSJ stagiaires) : cliquer pour l’afficher' : 'Affichée aux stagiaires : cliquer pour la masquer') + '"><span class="fr-icon-eye' + (a.hide ? '-off' : '') + '-line fr-icon--sm" aria-hidden="true"></span><span class="fr-sr-only">' + (a.hide ? 'Afficher ' : 'Masquer ') + esc(a.code) + ' aux stagiaires</span></button></td><td><button type="button" class="btn secondary sm" data-pm="del-ask" data-id="' + a.id + '" aria-label="Supprimer ' + esc(a.code) + '">Supprimer</button></td></tr>';
       if (desOpen) { shownD = true; main = AP.kept ? '<tr class="ac-slot" data-k="des"></tr>' : desRow(a, h); }
       var note;
       if (AP.econs === a.id && !shownC) { shownC = true; note = AP.kept ? '<tr class="ac-slot" data-k="cons"></tr>' : actConsRow(a, inGrp); }
-      else note = a.cons ? '<tr class="row-click ac-note' + sub + '" data-id="' + a.id + '" title="Cliquer pour modifier les consignes"><td colspan="6"><strong>Consignes :</strong> ' + esc(a.cons) + '</td></tr>' : '<tr class="row-click ac-note ac-empty' + sub + '" data-id="' + a.id + '"><td colspan="6">+ Ajouter des consignes</td></tr>';
+      else note = a.cons ? '<tr class="row-click ac-note' + sub + '" data-id="' + a.id + '" title="Cliquer pour modifier les consignes"><td colspan="7"><strong>Consignes :</strong> ' + esc(a.cons) + '</td></tr>' : '<tr class="row-click ac-note ac-empty' + sub + '" data-id="' + a.id + '"><td colspan="7">+ Ajouter des consignes</td></tr>';
       return main + note + (AP.delId === a.id ? delRow(a, inGrp) : '');
     };
     {
@@ -27142,12 +27231,12 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
       actGroups(acts).forEach(function (a) {
         if (a.gType) { skip = !!AP.shut['t:' + a.gType]; out.push(grp('t:' + a.gType, a.gType, a.n, a.h, 0)); return; }
         if (skip) return;
-        if (a.gCode) { out.push('<tr class="ac-code"><th scope="rowgroup" colspan="6">' + esc(a.gCode) + ' <span class="hint" style="display:inline">· ' + a.n + ' activités, ' + fmtH(a.h) + ' h planifiées</span></th></tr>'); return; }
+        if (a.gCode) { out.push('<tr class="ac-code"><th scope="rowgroup" colspan="7">' + esc(a.gCode) + ' <span class="hint" style="display:inline">· ' + a.n + ' activités, ' + fmtH(a.h) + ' h planifiées</span></th></tr>'); return; }
         out.push(row(a, a.inGrp));
       });
     }
-    return '<div class="table-wrap"><table class="doc-table"><thead><tr><th scope="col">Code</th><th scope="col">Intitulé</th><th scope="col">Cadres désignés</th><th scope="col">Planifié</th><th scope="col"><span class="fr-sr-only">Masquer aux stagiaires</span>' + EYE_OFF + '</th><th scope="col"><span class="fr-sr-only">Modifier</span></th></tr></thead><tbody>' +
-      (out.length ? out.join('') : '<tr><td colspan="6" style="text-align:center">' + (actList().length ? 'Aucune activité ne correspond. <button type="button" class="btn-link" data-ap="freset" style="background:none;border:0;padding:0;color:#000091;text-decoration:underline;cursor:pointer;font:inherit">Réinitialiser</button>' : 'Aucune activité.') + '</td></tr>') + '</tbody></table></div>';
+    return '<div class="table-wrap"><table class="doc-table"><thead><tr><th scope="col">Code</th><th scope="col">Intitulé</th><th scope="col">Cadres désignés</th><th scope="col">Durée</th><th scope="col">Planifié</th><th scope="col"><span class="fr-sr-only">Masquer aux stagiaires</span>' + EYE_OFF + '</th><th scope="col"><span class="fr-sr-only">Modifier</span></th></tr></thead><tbody>' +
+      (out.length ? out.join('') : '<tr><td colspan="7" style="text-align:center">' + (actList().length ? 'Aucune activité ne correspond. <button type="button" class="btn-link" data-ap="freset" style="background:none;border:0;padding:0;color:#000091;text-decoration:underline;cursor:pointer;font:inherit">Réinitialiser</button>' : 'Aucune activité.') + '</td></tr>') + '</tbody></table></div>';
   }
   function refreshList() {
     var host = $('ac-list'); if (!host) return renderActs();
@@ -27176,7 +27265,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     return out;
   }
   function actCols() {
-    var need = [['Cadres_designes', { type: C.table ? 'RefList:' + C.table : 'Text', label: 'Cadres désignés' }], ['Numero', { type: 'Text', label: 'Numéro' }], ['Masquer_stagiaires', { type: 'Bool', label: 'Masquer aux stagiaires' }]].filter(function (c) { return !pc('act', c[0]); });
+    var need = [['Cadres_designes', { type: C.table ? 'RefList:' + C.table : 'Text', label: 'Cadres désignés' }], ['Numero', { type: 'Text', label: 'Numéro' }], ['Masquer_stagiaires', { type: 'Bool', label: 'Masquer aux stagiaires' }], ['Duree', { type: 'Numeric', label: 'Durée (h)' }]].filter(function (c) { return !pc('act', c[0]); });
     if (!need.length || !IN_GRIST) return Promise.resolve();
     return window.grist.docApi.applyUserActions(need.map(function (c) { return ['AddColumn', PL.act.tableId, c[0], Object.assign({ isFormula: false }, c[1])]; })).then(function () { return tload(PDEF.act.name, PDEF.act.name); }).then(function (t) { PL.act = t; });
   }
@@ -27249,6 +27338,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     if (a === 'vol-check') { var vb = volunteersFor(acForm()), box = document.querySelector('[data-cpick="ac"]'); if (vb && box) { vb.ids.forEach(function (id) { var cb = box.querySelector('[data-cpc="' + id + '"]'); if (cb) cb.checked = true; }); fixPrincipal(box); cadSync(box); if (AP.des) desSync(); } return; }
     if (a === 'day-save') return saveDay();
     if (a === 'save-newact') return saveNewAct(b);
+    if (a === 'imp-ok') return impActGo(b);
   });
   $('ins-panel-acts').addEventListener('click', function (e) {
     var ecl = e.target.closest('td.ac-cell'); if (ecl) return ecl.getAttribute('data-cell') === 'cad' ? startEditDes(Number(ecl.getAttribute('data-id'))) : startEditCell(Number(ecl.getAttribute('data-id')), ecl.getAttribute('data-cell'));
@@ -27256,6 +27346,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     var stb = e.target.closest('[data-cstar]'); if (stb) { setPrincipal(stb.closest('[data-cpick]'), Number(stb.getAttribute('data-cstar'))); if (AP.des) desSync(); return; }
     var b = e.target.closest('[data-pm], [data-ap]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT') return; var a = b.getAttribute('data-pm') || b.getAttribute('data-ap');
     if (a === 'new') return openNewAct();
+    if (a === 'impact') return impActPick();
     if (a === 'del-ask') { AP.delId = Number(b.getAttribute('data-id')); AP.cell = AP.econs = AP.des = null; AP.err = ''; AP.msg = ''; return renderActs(); }
     if (a === 'del-no') { AP.delId = null; return renderActs(); }
     if (a === 'del-ok') { var did = Number(b.getAttribute('data-id')), dact = actList().filter(function (x) { return x.id === did; })[0]; AP.delId = null; return actWrite([['RemoveRecord', PL.act.tableId, did]]).then(function () { AP.msg = 'Activité « ' + (dact ? dact.code : '') + ' » supprimée.'; renderActs(); }).catch(function (err) { AP.err = 'Suppression impossible : ' + ((err && err.message) || err) + '.'; renderActs(); }); }

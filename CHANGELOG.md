@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.3.0
+- Activités et cours : nouvelle colonne « Durée » (colonne « Durée (h) » créée automatiquement dans la table des activités). Elle se saisit en cliquant dans la cellule (« 1,5 », « 1h30 », « 90 min ») et dans le formulaire « Nouvelle activité ».
+- Ajout en lot depuis un fichier : bouton « Importer depuis un fichier » (CSV ou Excel) avec les colonnes Code, Numéro (facultatif ; sinon « APJA1 » est séparé en APJA + 1), Intitulé, Type, Durée, Consignes. Un aperçu indique les activités à ajouter, à mettre à jour (même code) et les lignes ignorées (type inconnu, durée illisible, doublon…) avant de valider.
+
 ## 3.2.5
 - Page Candidats : le bouton « Demandes BPRO » du bandeau est retiré ; les demandes se font depuis la colonne « Accès BPRO demandé ? » (individuel ou en lot).
 
