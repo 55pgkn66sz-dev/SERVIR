@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 3.2.3
+- Réservations (VEMI, Tests psy, VMP) : les filtres prévus dans la barre de recherche sont ajoutés : par PMG (VEMI et Tests psy), par affectation, par antenne médicale (VEMI, VMP) et par dates de rendez-vous (du… au…), en plus de Doublons et Conflits de créneau. Ils s'appliquent aussi à la liste « à réaliser ». « Réinitialiser les filtres » les efface.
+
 ## 3.2.2
 - Page Candidats : la vue « Suivi par PMG » devient la seule vue (le bouton « Liste » est retiré). La barre de recherche reconnaît aussi la PMG (ex. « 2027/3 »), en plus de la rubrique « Par PMG » du panneau de filtres.
 
