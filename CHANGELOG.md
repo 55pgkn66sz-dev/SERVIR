@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 3.2.1
+- Réservations VMP : mêmes cartes que VEMI et Tests psy (« RDV à confirmer », « RDV confirmés à venir », « RDV échus sans résultat », « Absents », « Créneaux »), avec le bouton « Réserviste » / « Antenne » par ligne.
+- Les cinq cartes tiennent maintenant sur une seule ligne (leur style était écrasé par celui d'une autre fenêtre).
+- Tests psy : quand la colonne « Date » de la réservation est vide, la date est reprise du créneau (« Créneau (complet) » ou « Créneau choisi ») ; elle sert aussi à classer les rendez-vous (à venir, échus).
+
 ## 3.2.0
 - Page Candidats : nouvelle vue « Suivi par PMG » (bouton à côté de « Liste »). Les candidats sont groupés par PMG souhaitée, les moins avancés en tête, avec une pastille par étape (pièces, tests psychométriques, VEMI) cliquable selon l'état : envoyer ou relancer le lien de réservation, ou ouvrir la carte correspondante de la page Réservations. Badges Déjà ESR, proche limite d'âge, depuis Agorh@, doublon.
 - Accès BPRO : colonne « Accès BPRO demandé ? » (tests psy, EAD) avec bouton « Demander » (ouvre la fenêtre « Demandes BPRO » avec le candidat présélectionné), boutons de demande en lot dans la barre de sélection, filtres « demandé » en plus de « à demander ». La demande EAD n'est pas encore paramétrée.

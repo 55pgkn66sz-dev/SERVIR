@@ -1726,14 +1726,14 @@ window.__fillRows = function (tb, items, fn, onChunk) {
   .x-table tr.x-dup td { background: var(--blue-tint); }
   .x-table tr.x-dup td.x-sticky { background: var(--blue-tint); }
   .x-off { color: var(--muted); }
-  .x-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; margin: 0 0 1rem; } @media (max-width: 900px) { .x-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .x-card { text-align: left; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-top: 4px solid var(--border-strong); padding: .6rem .9rem; cursor: pointer; }
-  .x-card b { display: block; font-size: 1.75rem; line-height: 1.15; color: var(--ink); }
-  .x-card > span { font-size: .875rem; }
-  .x-card:hover { background: var(--row-hover); }
-  .x-card[aria-pressed="true"] { border-color: var(--blue); border-top-color: var(--blue); background: var(--blue-tint); }
-  .x-card.is-alert { border-top-color: var(--text-default-error); } .x-card.is-alert b { color: var(--text-default-error); }
-  .x-card.is-alt { border-style: dashed; border-top-style: solid; }
+  .rc-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; margin: 0 0 1rem; } @media (max-width: 900px) { .rc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .rc-card { text-align: left; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-top: 4px solid var(--border-strong); padding: .6rem .9rem; cursor: pointer; }
+  .rc-card b { display: block; font-size: 1.75rem; line-height: 1.15; color: var(--ink); }
+  .rc-card > span { font-size: .875rem; }
+  .rc-card:hover { background: var(--row-hover); }
+  .rc-card[aria-pressed="true"] { border-color: var(--blue); border-top-color: var(--blue); background: var(--blue-tint); }
+  .rc-card.is-alert { border-top-color: var(--text-default-error); } .rc-card.is-alert b { color: var(--text-default-error); }
+  .rc-card.is-alt { border-style: dashed; border-top-style: solid; }
   .x-cf.is-done, .x-cf.is-done:disabled { background: #18753c; border-color: #18753c; color: #fff; opacity: 1; }
   .x-lnk-ok { color: var(--text-default-success); font-weight: 700; }
   .x-rel { display: block; font-size: .75rem; color: var(--muted); } .x-rel.is-late { color: var(--text-default-error); font-weight: 700; } .x-rel.is-soon { color: #b34000; font-weight: 700; }
@@ -3936,7 +3936,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     <h1 class="fr-sr-only" id="x-list-h1">Réservations</h1>
     <div id="x-msg-zone" aria-live="polite"></div>
     <div id="x-conflict-bar" aria-live="polite"></div>
-    <div id="x-cards" class="x-cards" role="group" aria-label="Situations des rendez-vous" hidden></div>
+    <div id="x-cards" class="rc-cards" role="group" aria-label="Situations des rendez-vous" hidden></div>
 
     <div class="toolbar">
       <div class="tb-field tb-search">
@@ -4361,7 +4361,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
 </div>
 
 <footer class="widget-footer" role="contentinfo">
-  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.2.0</span></p>
+  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.2.1</span></p>
   <div class="widget-footer__links">
   <button type="button" id="footer-access" class="fr-link fr-icon-user-add-line fr-link--icon-left" aria-haspopup="dialog" title="Demander l'accès à SERVIR">Demander l'accès</button>
   <button type="button" id="footer-contact" class="fr-link fr-icon-mail-line fr-link--icon-left" aria-haspopup="dialog" title="Contacter l'équipe projet">Contacter l'équipe projet</button>
@@ -14905,7 +14905,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     opts: {}, draft: {}, tab: 'vmp', tables: [], data: { vmp: null, vemi: null, psy: null }, cand: null, ant: null,
     slots: { vmp: null, vemi: null, psy: null }, slotAdmin: null,
     res: null, book: null,
-    q: '', filter: 'action', card: { vemi: 'toconfirm', psy: 'toconfirm' }, todoView: [], sort: { col: '', dir: 1 }, view: [], msg: null, error: '', read: null, dup: null, busy: false, confirmDelete: null,
+    q: '', filter: 'action', card: { vemi: 'toconfirm', psy: 'toconfirm', vmp: 'toconfirm' }, todoView: [], sort: { col: '', dir: 1 }, view: [], msg: null, error: '', read: null, dup: null, busy: false, confirmDelete: null,
     editCell: null
   };
   function $(id) { return document.getElementById('x-' + id); }
@@ -15223,7 +15223,18 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     var lo = Math.min(x, y), hi = Math.max(x, y), d = new Date(lo * 1000); d.setUTCFullYear(d.getUTCFullYear() + 1);
     return hi <= d.getTime() / 1000;
   }
-  function rowDate(tab, row) { var v = val(tab, row, 'Date'); return typeof v === 'number' ? v : null; }
+  function dateFromText(tab, row) {
+    var d = state.data[tab]; if (!d) return null;
+    var L = ['Créneau (complet)', 'Créneau choisi', 'Créneau'];
+    for (var i = 0; i < L.length; i++) {
+      var c = findCol(d.cols, L[i]); if (!c) continue;
+      var t = String(textOf(c, row[c.id]) || ''), m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(t);
+      if (m) return Date.UTC(+m[3], +m[2] - 1, +m[1]) / 1000;
+      m = /(\d{4})-(\d{2})-(\d{2})/.exec(t); if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3]) / 1000;
+    }
+    return null;
+  }
+  function rowDate(tab, row) { var v = val(tab, row, 'Date'); return typeof v === 'number' ? v : dateFromText(tab, row); }
   function isDup(tab, row, groups) {
     var k = keyOf(tab, row), g = k && groups[k] ? groups[k] : [], me = rowDate(tab, row);
     var others = g.filter(function (r) { return r.id !== row.id; });
@@ -15438,10 +15449,11 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
   }
 
   /* Cartes de suivi (VEMI, tests psychométriques) */
-  function usesCards(tab) { return tab === 'vemi' || tab === 'psy'; }
+  function usesCards(tab) { return tab === 'vemi' || tab === 'psy' || tab === 'vmp'; }
   function effFilter(tab) { return usesCards(tab) ? (state.filter === 'dup' || state.filter === 'conflict' ? state.filter : 'card') : state.filter; }
   function cardKey(tab, row) {
     var f = followOf(tab, row), spec = SPECS[tab]; if (!f) return '';
+    if (tab === 'vmp' && f.k === 'absent') return 'absent';
     if (f.k === 'toconfirm') return 'toconfirm';
     if (f.k === 'confirmed') return spec.service && !isYes(val(tab, row, spec.sentService)) ? 'toconfirm' : 'upcoming';
     if (f.k === 'pending' || f.k === 'late') return 'past';
@@ -15472,11 +15484,11 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     box.hidden = !on; var fa = $('flt-action'); if (fa && fa.closest('.tb-field')) fa.closest('.tb-field').hidden = usesCards(tab);
     $('btn-slots').hidden = usesCards(tab);
     if (!on) return;
-    var d = state.data[tab], n = { todo: todoRows(tab).length, toconfirm: 0, upcoming: 0, past: 0, late: 0 };
+    var d = state.data[tab], n = { todo: tab === 'vmp' ? 0 : todoRows(tab).length, toconfirm: 0, upcoming: 0, past: 0, late: 0, absent: 0 };
     d.rows.forEach(function (r) { var k = cardKey(tab, r); if (k) n[k]++; if (k === 'past') { var f = followOf(tab, r); if (f && f.k === 'late') n.late++; } });
-    var T = [['todo', (tab === 'vemi' ? 'VEMI' : 'Tests psychométriques') + ' à réaliser', false], ['toconfirm', 'RDV à confirmer', false], ['upcoming', 'RDV confirmés à venir', false], ['past', 'RDV échus sans résultat', n.late > 0]];
-    box.innerHTML = T.map(function (c) { return '<button type="button" class="x-card' + (c[2] ? ' is-alert' : '') + '" data-card="' + c[0] + '" aria-pressed="' + (state.card[tab] === c[0]) + '"><b>' + n[c[0]] + '</b><span>' + c[1] + '</span></button>'; }).join('') +
-      '<button type="button" class="x-card is-alt" data-card="slots" title="Ouvrir la gestion des créneaux"><b aria-hidden="true">◷</b><span>Créneaux</span></button>';
+    var T = (tab === 'vmp' ? [] : [['todo', (tab === 'vemi' ? 'VEMI' : 'Tests psychométriques') + ' à réaliser', false]]).concat([['toconfirm', 'RDV à confirmer', false], ['upcoming', 'RDV confirmés à venir', false], ['past', 'RDV échus sans résultat', n.late > 0]]).concat(tab === 'vmp' ? [['absent', 'Absents', n.absent > 0]] : []);
+    box.innerHTML = T.map(function (c) { return '<button type="button" class="rc-card' + (c[2] ? ' is-alert' : '') + '" data-card="' + c[0] + '" aria-pressed="' + (state.card[tab] === c[0]) + '"><b>' + n[c[0]] + '</b><span>' + c[1] + '</span></button>'; }).join('') +
+      '<button type="button" class="rc-card is-alt" data-card="slots" title="Ouvrir la gestion des créneaux"><b aria-hidden="true">◷</b><span>Créneaux</span></button>';
   }
   $('cards').addEventListener('click', function (e) {
     var b = e.target.closest('[data-card]'); if (!b) return; var k = b.getAttribute('data-card');
@@ -15490,7 +15502,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
       var miss = missingFields(tab, row, 'service'), addrs = antenneAddrs(tab, row);
       why = isDup(tab, row, groups) ? 'doublon à traiter d’abord' : inConflict(tab, row) ? 'conflit de créneau à traiter d’abord' : miss.length ? 'à renseigner : ' + miss.join(', ') : !state.ant ? 'table Antennes medicales introuvable' : !addrs.length ? antWhy(tab, row) : '';
     }
-    var lab = kind === 'person' ? 'Candidat' : 'Antenne', t = (kind === 'person' ? 'Confirmer le rendez-vous au candidat' : 'Confirmer le rendez-vous à l’antenne médicale') + (sent ? ' — déjà fait (cliquer pour renvoyer)' : why ? ' (' + why + ')' : '');
+    var lab = kind === 'person' ? spec.personWord.charAt(0).toUpperCase() + spec.personWord.slice(1) : 'Antenne', t = (kind === 'person' ? 'Confirmer le rendez-vous au candidat' : 'Confirmer le rendez-vous à l’antenne médicale') + (sent ? ' — déjà fait (cliquer pour renvoyer)' : why ? ' (' + why + ')' : '');
     return '<td><button type="button" class="btn sm x-cf' + (sent ? ' is-done' : ' secondary') + '" data-act="' + kind + '" data-id="' + row.id + '" title="' + esc(t) + '" aria-label="' + esc(t) + '"' + (why && !sent ? ' disabled' : '') + '>' + (sent ? '✓ ' : '') + lab + '</button></td>';
   }
   function todoSearch(p, terms) {
@@ -15607,7 +15619,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     thead.innerHTML = '<tr><th scope="col" class="x-sticky">' + (selOn ? '<input type="checkbox" class="x-selcb" id="x-sel-all" aria-label="Sélectionner toutes les réservations affichées">' : '') + 'Actions</th>' + (follow ? '<th scope="col">Suivi</th>' : '') + cols.map(function (c) {
       var on = state.sort.col && norm(state.sort.col) === norm(c.label);
       return '<th scope="col"><button type="button" data-sort="' + esc(c.label) + '">' + esc((tab === 'vemi' || tab === 'psy') && c.label === 'NID' ? 'NID ou N° candidature' : c.label) + (on ? ' <span class="arrow">' + (state.sort.dir === 1 ? '▲' : '▼') + '</span>' : '') + '</button></th>';
-    }).join('') + (cfCols ? '<th scope="col">Confirmer au candidat</th>' + (spec.service ? '<th scope="col">Confirmer à l’antenne</th>' : '') : '') + '</tr>';
+    }).join('') + (cfCols ? '<th scope="col">Confirmer au ' + spec.personWord + '</th>' + (spec.service ? '<th scope="col">Confirmer à l’antenne</th>' : '') : '') + '</tr>';
     rows.innerHTML = list.map(function (r) {
       var dup = isDup(tab, r, groups);
       return '<tr data-id="' + r.id + '"' + (inConflict(tab, r) ? ' class="x-conflict"' : dup ? ' class="x-dup"' : '') + '><td class="x-sticky x-actions">' +
@@ -15619,8 +15631,9 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
             var isC = inConflict(tab, r);
             badge = '<button type="button" class="fr-badge fr-badge--warning fr-badge--sm x-badge-btn" data-act="' + (isC ? 'conflict' : 'dup') + '" data-id="' + r.id + '" title="' + (isC ? 'Créneau réservé au-delà de sa capacité : voir les réservations et choisir celle à annuler' : 'Doublon : voir les demandes et choisir laquelle supprimer') + '">Conflit</button>';
           }
-          var rel = cardMode && norm(c.label) === 'date' ? relDays(r[c.id]) : '';
-          return '<td>' + cellHtml(c, r[c.id]) + rel + badge + '</td>';
+          var isDate = norm(c.label) === 'date', fbDate = isDate && typeof r[c.id] !== 'number' ? dateFromText(tab, r) : null;
+          var rel = cardMode && isDate ? relDays(fbDate != null ? fbDate : r[c.id]) : '';
+          return '<td>' + (fbDate != null ? esc(fmtDate(fbDate)) : cellHtml(c, r[c.id])) + rel + badge + '</td>';
         }).join('') + (cfCols ? cfBtn(tab, r, 'person', groups) + (spec.service ? cfBtn(tab, r, 'service', groups) : '') : '') + '</tr>';
     }).join('');
     syncXsel();
@@ -15904,7 +15917,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     var n = Object.keys(xsel).length, total = todo ? state.todoView.length : state.view.length;
     $('selbar').hidden = n === 0; $('sel-n').textContent = todo ? n + (n > 1 ? ' candidats sélectionnés' : ' candidat sélectionné') : n + (n > 1 ? ' rendez-vous sélectionnés' : ' rendez-vous sélectionné');
     var cardsPast = usesCards(state.tab) && effFilter(state.tab) === 'card' && state.card[state.tab] === 'past';
-    var fp = state.filter === 'pending' || cardsPast, fa = state.filter === 'absent';
+    var fp = state.filter === 'pending' || cardsPast, fa = state.filter === 'absent' || (usesCards(state.tab) && effFilter(state.tab) === 'card' && state.card[state.tab] === 'absent');
     $('sel-link').hidden = !todo;
     $('sel-service').hidden = true;
     $('sel-person').hidden = fp || fa || todo;
