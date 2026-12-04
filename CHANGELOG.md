@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 3.2.0
+- Page Candidats : nouvelle vue « Suivi par PMG » (bouton à côté de « Liste »). Les candidats sont groupés par PMG souhaitée, les moins avancés en tête, avec une pastille par étape (pièces, tests psychométriques, VEMI) cliquable selon l'état : envoyer ou relancer le lien de réservation, ou ouvrir la carte correspondante de la page Réservations. Badges Déjà ESR, proche limite d'âge, depuis Agorh@, doublon.
+- Accès BPRO : colonne « Accès BPRO demandé ? » (tests psy, EAD) avec bouton « Demander » (ouvre la fenêtre « Demandes BPRO » avec le candidat présélectionné), boutons de demande en lot dans la barre de sélection, filtres « demandé » en plus de « à demander ». La demande EAD n'est pas encore paramétrée.
+- Demandes de renouvellement et d'avenants : sélection de plusieurs demandes, relance de la signature en lot, changement d'état en lot ; bouton Relance sur les lignes « À la signature du réserviste ».
+
 ## 3.1.0
 - Réservations VEMI et Tests psy : la liste « Afficher » est remplacée par des cartes avec compteurs : « VEMI (ou Tests psychométriques) à réaliser », « RDV à confirmer », « RDV confirmés à venir », « RDV échus sans résultat » et « Créneaux » (ouvre la gestion des créneaux). Les doublons et conflits de créneau restent filtrables depuis la barre de recherche.
 - « À réaliser » : candidats sans réservation, avec le bouton « Envoyer le lien » (individuel ou en lot) qui prépare le message et enregistre la date d'envoi dans une colonne créée automatiquement (« Lien VEMI envoyé le » / « Lien tests psy envoyé le »).

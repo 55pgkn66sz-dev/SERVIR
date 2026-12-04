@@ -1469,6 +1469,7 @@ window.__fillRows = function (tb, items, fn, onChunk) {
   .modal-column.has-side { width: min(84rem, 100%); display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
   .modal-column.has-side > .modal-dialog { flex: 1 1 0; min-width: min(28rem, 100%); }
   th.v-actions, td.v-actions { width: 1%; white-space: nowrap; }
+  th.v-sel, td.v-sel { width: 1%; }
   td.v-actions .icon-btn { width: 2rem; height: 2rem; }
   .v-confirm { margin-right: .35rem; font-size: .8125rem; font-weight: 700; color: var(--text-default-error); }
   
@@ -2217,6 +2218,22 @@ window.__fillRows = function (tb, items, fn, onChunk) {
   td.name { white-space: normal; }
   
   tbody tr.row-open { cursor: pointer; }
+  .vmode { display: inline-flex; gap: 0; align-self: flex-end; } .vm-btn[aria-pressed="true"] { background: var(--accent-bg); color: var(--on-accent); }
+  .d-hint { margin: .5rem 0 1rem; } .d-grp { border: 1px solid var(--line); margin: 0 0 1rem; }
+  .d-grp > header { display: flex; justify-content: space-between; align-items: center; padding: .6rem 1rem; background: var(--bg-alt); }
+  .d-row { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 1rem; padding: .7rem 1rem; border-top: 1px solid var(--line); align-items: start; }
+  .d-row.d-head { padding: .4rem 1rem; font-size: .75rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); background: var(--bg-alt); }
+  .d-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 13rem; gap: .5rem; } .d-hd { font-weight: 700; text-align: center; } .d-hd .d-l { text-align: left; }
+  .d-st { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .15rem; } .d-val { font-weight: 700; font-size: .875rem; } .d-dt { font-size: .8125rem; color: var(--muted); }
+  .d-node { display: inline-flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 2px solid var(--blue); background: var(--bg); color: #fff; padding: 0; }
+  .d-node svg { width: 1.1rem; height: 1.1rem; } button.d-node { cursor: pointer; } button.d-node:hover { box-shadow: 0 0 0 3px var(--blue-tint); } button.d-node:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .d-node.ok { background: #18753c; border-color: #18753c; } .d-node.err { background: #ce0500; border-color: #ce0500; } .d-node.warn { background: #b34000; border-color: #b34000; }
+  .d-node.late { background: var(--bg); border-color: #ce0500; color: #ce0500; } .d-node.sent { background: var(--bg); color: var(--blue); } .d-node.conf { background: var(--accent-bg); }
+  .d-node.na { background: var(--bg-alt); border-color: var(--line); color: var(--muted); } .d-node.todo { background: var(--bg); }
+  .d-bp { display: grid; gap: .35rem; align-content: start; font-size: .8125rem; } .d-b { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; } .d-b b { min-width: 4.2rem; }
+  .d-b.done span { color: #18753c; } .d-b.na span { color: var(--muted); }
+  .d-name { font-weight: 700; } .d-nm { display: inline-flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin: 0; } .d-num { margin-left: 1.6rem; } .d-flags { display: flex; flex-wrap: wrap; gap: .3rem; margin: .3rem 0 0 1.6rem; }
+  @media (max-width: 1100px) { .d-row { grid-template-columns: 1fr; } .d-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   tbody tr.row-miss { --rt: var(--blue); } 
   tbody tr.row-dup { --rt: #d64d00; }
   tbody tr.row-pend:not(.row-off) { --rt: #d64d00; }
@@ -3370,6 +3387,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
       </div>
       <button type="button" class="btn secondary ico-filter" id="btn-filters">Filtre avancé</button>
       <button type="button" class="btn secondary btn-iconly ico-refresh" id="flt-reset" disabled title="Réinitialiser les filtres">Réinitialiser les filtres</button>
+      <div class="vmode" role="group" aria-label="Affichage des candidats"><button type="button" class="btn sm secondary vm-btn" id="vm-list" aria-pressed="true">Liste</button><button type="button" class="btn sm secondary vm-btn" id="vm-d" aria-pressed="false">Suivi par PMG</button></div>
       <div class="count" id="count" aria-live="polite"></div>
       <div class="tb-actions">
         <button type="button" class="btn secondary btn-ghost btn-iconly ico-refresh" id="btn-agorh" title="Intégrer les réponses au formulaire d’affectation (candidatures Agorh@)">Réponses Agorh@</button>
@@ -3385,6 +3403,8 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
       <div class="toolbar selbar" id="selbar" hidden>
         <span class="selbar-n" id="sel-n" aria-live="polite"></span>
         <button type="button" class="btn secondary btn-ghost btn-iconly ico-mail" id="sel-mail" title="Inviter à réserver (VEMI ou tests psychométriques)">Inviter à réserver (VEMI ou tests psy)</button>
+        <button type="button" class="btn secondary btn-ghost btn-iconly ico-key" id="sel-bpro-psy" title="Demander l’accès BPRO aux tests psychométriques pour la sélection">Demander l’accès BPRO (tests psy)</button>
+        <button type="button" class="btn secondary btn-ghost btn-iconly ico-key" id="sel-bpro-ead" title="Demander l’accès BPRO à l’EAD pour la sélection">Demander l’accès BPRO (EAD)</button>
         <button type="button" class="btn secondary btn-ghost btn-iconly ico-download" id="sel-export" title="Exporter la sélection (.csv)">Exporter la sélection (.csv)</button>
         <button type="button" class="btn secondary btn-ghost btn-iconly ico-edit" id="sel-bulk" title="Mettre à jour la sélection en bloc">Mettre à jour la sélection</button>
         <button type="button" class="btn secondary btn-ghost btn-iconly ico-close" id="sel-clear" title="Tout désélectionner">Tout désélectionner</button>
@@ -3401,6 +3421,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
         <tbody id="rows"></tbody>
       </table>
       <div id="state" class="state" hidden></div>
+      <div id="d-wrap" class="d-wrap" hidden></div>
     </div>
   </div>
 
@@ -4340,7 +4361,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
 </div>
 
 <footer class="widget-footer" role="contentinfo">
-  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.1.0</span></p>
+  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.2.0</span></p>
   <div class="widget-footer__links">
   <button type="button" id="footer-access" class="fr-link fr-icon-user-add-line fr-link--icon-left" aria-haspopup="dialog" title="Demander l'accès à SERVIR">Demander l'accès</button>
   <button type="button" id="footer-contact" class="fr-link fr-icon-mail-line fr-link--icon-left" aria-haspopup="dialog" title="Contacter l'équipe projet">Contacter l'équipe projet</button>
@@ -4838,6 +4859,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
         advOn: { psy: filters.psy.slice(), vemi: filters.vemi.slice(), grade: filters.grade.slice(), corps: filters.corps.slice(), esr: filters.esr.slice(), dup: filters.dup.slice(), age: filters.age.slice(), orig: filters.orig.slice(), acc: filters.acc.slice() } };
     },
     toggleAdv: function (key, x) { var a = filters[key]; if (!a) return; var i = a.indexOf(x); if (i === -1) a.push(x); else a.splice(i, 1); renderList(); },
+    refreshD: function () { if (viewMode === 'd') renderD(); },
     toggleAff: function (x) { var i = filters.aff.indexOf(x); if (i === -1) filters.aff.push(x); else filters.aff.splice(i, 1); renderList(); },
     resetStatus: function () { filters.status = defaultStatusSelection(); filterSig = ''; renderList(); },
     openAdmin: function () { state.draft = JSON.parse(JSON.stringify(cfg())); $('saved').hidden = true; renderAdminForm(); setDirty(false); },
@@ -5140,8 +5162,12 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
   }, true);
   function accessToRequest(r, c, k) {
     function empty(label) { var col = findCol(c.table, label), v = col ? r.raw[col.id] : null; return v == null || v === '' || v === false || (Array.isArray(v) && v.length <= 1); }
+    function psyAsked() { var bc = findCol(c.table, 'Dde BPRO'); return !empty('Dde_accès_tests_psy') || !!(bc && isYes(r.raw[bc.id])); }
+    function eadAsked() { var dc = findCol(c.table, 'Droits EAD'); return !!(dc && isYes(r.raw[dc.id])) || !empty('Dde_accès_EAD'); }
     if (k === 'psy') return empty('Dde_accès_tests_psy');
     if (k === 'ead') { var dc = findCol(c.table, 'Droits EAD'); return !(dc && isYes(r.raw[dc.id])) && empty('Dde_accès_EAD'); }
+    if (k === 'psyd') return psyAsked();
+    if (k === 'eadd') return eadAsked();
     return true;
   }
   function renderList() {
@@ -5195,7 +5221,149 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     } else if (!list.length) {
       $s.hidden = false; $s.innerHTML = state.records.length ? '<strong>Aucun résultat</strong>Aucun candidat ne correspond à votre recherche.' : '<strong>Aucun candidat</strong>La table est vide.';
     } else { $s.hidden = true; }
+    applyMode();
   }
+
+  /* Suivi par PMG (vue D) : une frise de pastilles par candidat, groupée par PMG souhaitée */
+  var viewMode = (function () { try { return sessionStorage.getItem('servirCandMode') === 'd' ? 'd' : 'list'; } catch (e) { return 'list'; } })();
+  var dMsg = null;
+  function setMode(m) { viewMode = m === 'd' ? 'd' : 'list'; try { sessionStorage.setItem('servirCandMode', viewMode); } catch (e) {} renderList(); }
+  function shortDay(v) { if (typeof v !== 'number') return ''; var d = new Date(v * 1000); return ('0' + d.getUTCDate()).slice(-2) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2); }
+  var D_ICON = {
+    ok: 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z',
+    err: 'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+    late: 'M11 6h2v8h-2zm0 10h2v2h-2z',
+    warn: 'M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',
+    sent: 'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z',
+    conf: 'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11zm-8.5-2.5L7 14l1.4-1.4 2.1 2.1 5.1-5.1L17 11z',
+    na: 'M7 11h10v2H7z'
+  };
+  function dDot(st) { return D_ICON[st] ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="' + D_ICON[st] + '"/></svg>' : ''; }
+  function dPieces(r) {
+    var l = toList(r.st).map(norm);
+    if (l.some(function (s) { return /pieces?\s+manquant/.test(s); })) return { st: 'err', txt: 'Manquantes', sub: '', fiche: 'Relancer les pièces' };
+    if (l.some(function (s) { return /attente/.test(s); })) return { st: 'warn', txt: 'En attente', sub: '', fiche: 'Vérifier le dossier' };
+    return { st: 'ok', txt: 'Complètes', sub: '' };
+  }
+  function dStep(tab, r, c, rs) {
+    var resCol = findCol(c.table, tab === 'vemi' ? 'VEMI' : 'Tests psy'), dCol = findCol(c.table, tab === 'vemi' ? 'Date VEMI' : 'Date tests psy'), lc = findCol(c.table, tab === 'vemi' ? 'Lien VEMI envoyé le' : 'Lien tests psy envoyé le');
+    if (tab === 'vemi' && vmpCandidate(r.raw, c)) return { st: 'na', txt: 'Non concerné', sub: '' };
+    var res = resCol ? String(textOfValue(resCol, r.raw[resCol.id]) || '').trim() : '';
+    if (res && norm(res) !== 'absent') {
+      var dv = dCol ? r.raw[dCol.id] : null;
+      return { st: /^(apte|favorable)$/.test(norm(res)) ? 'ok' : 'err', txt: res, sub: typeof dv === 'number' ? 'le ' + shortDay(dv) : '' };
+    }
+    var rv = rs && rs[tab] && rs[tab][r.raw.id];
+    if (rv) {
+      var d2 = shortDay(rv.date);
+      if (rv.k === 'toconfirm') return { st: 'warn', txt: 'À confirmer', sub: d2, go: 'toconfirm', label: 'Confirmer le rendez-vous' };
+      if (rv.k === 'confirmed') return { st: 'conf', txt: 'Confirmé', sub: d2, go: 'upcoming', label: 'Voir le rendez-vous' };
+      if (rv.k === 'pending') return { st: 'warn', txt: 'Résultat attendu', sub: d2, go: 'past', label: 'Saisir le résultat' };
+      if (rv.k === 'late') return { st: 'late', txt: 'Résultat en retard', sub: d2, go: 'past', label: 'Saisir le résultat' };
+    }
+    var lv = lc ? r.raw[lc.id] : null;
+    if (typeof lv === 'number') return { st: 'sent', txt: 'Lien envoyé', sub: shortDay(lv), link: true, label: 'Relancer le lien de réservation' };
+    return { st: 'todo', txt: 'Lien non envoyé', sub: '', link: true, label: 'Envoyer le lien de réservation' };
+  }
+  // Accès BPRO : « todo » (à demander), « done » (demandé ou ouvert), « na » (dossier clos).
+  function dBpro(kind, r, c) {
+    var l = toList(r.st);
+    if (l.some(function (s) { return /^rejet\b/.test(norm(s)) || norm(s).indexOf('abandon') === 0; })) return { s: 'na', txt: 'non concerné' };
+    if (kind === 'psy') {
+      var dc = findCol(c.table, 'Dde_accès_tests_psy'), bc = findCol(c.table, 'Dde BPRO'), dv = dc ? r.raw[dc.id] : null;
+      if (typeof dv === 'number') return { s: 'done', txt: 'demandé le ' + shortDay(dv) };
+      if (dv && String(dv).trim()) return { s: 'done', txt: 'demandé le ' + String(dv).trim() };
+      if (bc && isYes(r.raw[bc.id])) return { s: 'done', txt: 'demandé' };
+      return { s: 'todo', txt: 'à demander' };
+    }
+    var rc = findCol(c.table, 'Droits EAD'), ec = findCol(c.table, 'Dde_accès_EAD'), ev = ec ? r.raw[ec.id] : null;
+    if (rc && isYes(r.raw[rc.id])) return { s: 'done', txt: 'accès ouvert' };
+    if (typeof ev === 'number') return { s: 'done', txt: 'demandé le ' + shortDay(ev) };
+    if (ev && String(ev).trim() && ev !== false) return { s: 'done', txt: 'demandé' };
+    return { s: 'todo', txt: 'à demander' };
+  }
+  function dFlags(r, c) {
+    var b = [], sc = findCol(c.table, AG_SRC_COL);
+    if (flagValue(r.raw, c, 'Déjà ESR')) b.push('<span class="tag green">Déjà ESR</span>');
+    if (nearAgeLimit(r.raw, c)) b.push('<span class="tag orange">Proche limite d’âge</span>');
+    if (sc && norm(String(r.raw[sc.id] == null ? '' : r.raw[sc.id])) === norm(AGORH_SRC)) b.push('<span class="tag blue">Depuis Agorh@</span>');
+    if (flagValue(r.raw, c, 'Doublon')) b.push('<span class="tag red">Doublon</span>');
+    return b.length ? '<div class="d-flags">' + b.join(' ') + '</div>' : '';
+  }
+  function renderD() {
+    var box = $('d-wrap'), c = cfg(), rs = window.RSV && window.RSV.stepsFor ? window.RSV.stepsFor() : null;
+    var groups = {}, order = [];
+    state.view.forEach(function (r, i) {
+      var p = pmgOf(r.raw, c)[0] || 'PMG non renseignée';
+      if (!groups[p]) { groups[p] = []; order.push(p); }
+      var S = [dPieces(r), dStep('psy', r, c, rs), dStep('vemi', r, c, rs)];
+      groups[p].push({ r: r, i: i, S: S, n: S.filter(function (x) { return x.st === 'ok' || x.st === 'na'; }).length });
+    });
+    order.sort(function (a, b) { return a.localeCompare(b, 'fr', { numeric: true }); });
+    var NAMES = ['Pièces', 'Tests psychométriques', 'VEMI'];
+    box.innerHTML = (dMsg ? '<div class="doc-alert ' + dMsg.type + '" role="status"><p style="white-space:pre-line">' + esc(dMsg.text) + '</p></div>' : '') +
+      '<p class="hint d-hint">Cliquez sur une pastille pour agir : elle propose l’action adaptée à l’état. Pièces, tests psychométriques et VEMI peuvent se faire dans n’importe quel ordre. Les candidats les moins avancés sont en tête.</p>' +
+      order.map(function (p) {
+        var L = groups[p].sort(function (a, b) { return a.n - b.n || a.r.id.localeCompare(b.r.id, 'fr', { sensitivity: 'base' }); });
+        return '<section class="d-grp"><header><strong>PMG souhaitée · ' + esc(p) + '</strong><span class="hint">' + L.length + ' candidat' + (L.length > 1 ? 's' : '') + '</span></header>' +
+          '<div class="d-row d-head"><span>Candidat</span><div class="d-steps d-hd"><span>Pièces</span><span>Tests psychométriques</span><span>VEMI</span><span class="d-l">Accès BPRO demandé ?</span></div></div>' +
+          L.map(function (o) {
+            var r = o.r, orig = originOf(r.raw, c), num = '';
+            var nc = findCol(c.table, 'N° candidature'); if (nc && r.raw[nc.id]) num = String(r.raw[nc.id]).trim();
+            var steps = o.S.map(function (x, k) {
+              var tab = k === 1 ? 'psy' : 'vemi', label = k === 0 ? x.fiche : x.label, attr = '';
+              if (k === 0 && x.fiche) attr = 'data-dact="fiche" data-di="' + o.i + '"';
+              else if (k > 0 && x.link) attr = 'data-dact="link" data-dtab="' + tab + '" data-did="' + r.raw.id + '"';
+              else if (k > 0 && x.go) attr = 'data-dact="go" data-dtab="' + tab + '" data-dcard="' + x.go + '"';
+              var dot = attr ? '<button type="button" class="d-node act ' + x.st + '" ' + attr + ' title="' + esc(label) + '" aria-label="' + esc(NAMES[k] + ' de ' + (r.id ? formatName(r.id) : '') + ' : ' + label) + '">' + dDot(x.st) + '</button>' : '<span class="d-node ' + x.st + '" aria-hidden="true">' + dDot(x.st) + '</span>';
+              return '<div class="d-st">' + dot + '<span class="d-val">' + esc(x.txt) + '</span>' + (x.sub ? '<span class="d-dt">' + esc(x.sub) + '</span>' : '') + '</div>';
+            }).join('');
+            var bp = ['psy', 'ead'].map(function (k) {
+              var b = dBpro(k, r, c), lab = k === 'psy' ? 'Tests psy' : 'EAD';
+              return '<div class="d-b ' + b.s + '"><b>' + lab + '</b>' + (b.s === 'todo' ? '<button type="button" class="btn secondary sm" data-dact="bpro" data-dkind="' + k + '" data-did="' + r.raw.id + '" title="Demander l’accès BPRO (' + lab + ')">Demander</button>' : '<span>' + (b.s === 'done' ? '✓ ' : '– ') + esc(b.txt) + '</span>') + '</div>';
+            }).join('');
+            return '<div class="d-row"><div class="d-id"><label class="d-nm"><input type="checkbox" data-dsel="' + r.raw.id + '"' + (sel[r.raw.id] ? ' checked' : '') + ' aria-label="Sélectionner ' + esc(r.id ? formatName(r.id) : '') + '"> ' +
+              '<a href="#fiche" class="d-name" data-dact="fiche" data-di="' + o.i + '" aria-label="Ouvrir la fiche de ' + esc(r.id ? formatName(r.id) : '') + '">' + esc(r.id ? formatName(r.id) : '—') + '</a>' + (orig ? ' <span class="tag grey">' + esc(orig.toUpperCase()) + '</span>' : '') + '</label>' +
+              (num ? '<div class="hint d-num">N° candidature ' + esc(num) + '</div>' : '') + dFlags(r, c) + '</div>' +
+              '<div class="d-steps" role="list">' + steps + '<div class="d-bp">' + bp + '</div></div></div>';
+          }).join('') + '</section>';
+      }).join('');
+  }
+  function applyMode() {
+    var d = viewMode === 'd', t = $('rows').closest('table'), box = $('d-wrap');
+    if (t) t.hidden = d; box.hidden = !d;
+    $('vm-list').setAttribute('aria-pressed', String(!d)); $('vm-d').setAttribute('aria-pressed', String(d));
+    if (d) renderD();
+  }
+  $('vm-list').addEventListener('click', function () { if (viewMode !== 'list') setMode('list'); });
+  $('vm-d').addEventListener('click', function () { if (viewMode !== 'd') setMode('d'); });
+  $('d-wrap').addEventListener('change', function (e) {
+    var cb = e.target.closest('[data-dsel]'); if (!cb) return;
+    if (cb.checked) sel[cb.getAttribute('data-dsel')] = true; else delete sel[cb.getAttribute('data-dsel')];
+    syncSel();
+  });
+  $('d-wrap').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-dact]'); if (!b) return; e.preventDefault();
+    var a = b.getAttribute('data-dact');
+    if (a === 'fiche') { openModal(Number(b.getAttribute('data-di')), b); return; }
+    if (a === 'go') { var tab = b.getAttribute('data-dtab'); window.__showPage('rsv-' + tab); setTimeout(function () { var k = document.querySelector('#x-cards [data-card="' + b.getAttribute('data-dcard') + '"]'); if (k) k.click(); }, 600); return; }
+    if (a === 'link') {
+      var res = window.RSV && window.RSV.sendLink ? window.RSV.sendLink(b.getAttribute('data-dtab'), Number(b.getAttribute('data-did'))) : { ok: false, msg: 'Module Réservations indisponible.' };
+      dMsg = { type: res.ok ? 'success' : 'error', text: res.msg }; renderD(); return;
+    }
+    if (a === 'bpro') { dMsg = null; openAccessFor(b.getAttribute('data-dkind'), [Number(b.getAttribute('data-did'))]); }
+  });
+  function openAccessFor(kind, ids) {
+    var c = cfg(); if (!c.table) return;
+    var items = state.view.slice(), on = {}; ids.forEach(function (id) { on[id] = true; });
+    acc = { kind: kind, items: items, on: on, fromSel: false, msg: null, busy: false, file: null };
+    if (window.__xlsxReady) window.__xlsxReady().catch(function () {});
+    renderAccess();
+    var ov = $('accmodal'); ov.hidden = false; document.body.style.overflow = 'hidden';
+    requestAnimationFrame(function () { requestAnimationFrame(function () { ov.classList.add('is-open'); var f = $('accmodal-body').querySelector('input, button'); if (f) f.focus(); }); });
+  }
+  $('sel-bpro-psy').addEventListener('click', function () { openAccessFor('psy', selItems().map(function (r) { return r.raw.id; })); });
+  $('sel-bpro-ead').addEventListener('click', function () { openAccessFor('ead', selItems().map(function (r) { return r.raw.id; })); });
 
   /* Fiche candidat */
   function fmtDate(v, withTime) {
@@ -12782,7 +12950,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     return { title: 'Actions', cls: 'v-actions', cell: function (r) {
       if (V.confirmId === r.id) return '<span class="v-confirm">Supprimer ?</span><button type="button" class="icon-btn" data-vact="del-ok" data-id="' + r.id + '" title="Confirmer la suppression" aria-label="Confirmer la suppression de cette demande"><span class="fr-icon-delete-fill" aria-hidden="true"></span></button>' +
         '<button type="button" class="icon-btn" data-vact="del-no" data-id="' + r.id + '" title="Annuler" aria-label="Annuler la suppression"><span class="fr-icon-close-line" aria-hidden="true"></span></button>';
-      return (signKind(d, r)
+      return (signKind(d, r) === 'sig1' ? '<button type="button" class="icon-btn" data-vact="relance" data-id="' + r.id + '" title="Relancer le réserviste : contrat non signé" aria-label="Relancer le réserviste pour la signature"><span class="fr-icon-mail-line" aria-hidden="true"></span></button>' : '') + (signKind(d, r)
         ? '<button type="button" class="icon-btn" data-vact="sign" data-kind="' + signKind(d, r) + '" data-id="' + r.id + '" title="' + (signKind(d, r) === 'sig2' ? 'Verser le document contre-signé' : 'Signer : générer le contrat, déposer le contrat signé') + '" aria-label="Signer la demande"><span class="fr-icon-pen-nib-line" aria-hidden="true"></span></button>'
         : '<button type="button" class="icon-btn" data-vact="edit" data-id="' + r.id + '" title="Modifier la demande" aria-label="Modifier la demande"><span class="fr-icon-edit-line" aria-hidden="true"></span></button>') +
         '<button type="button" class="icon-btn" data-vact="del" data-id="' + r.id + '" title="Supprimer la demande" aria-label="Supprimer la demande"><span class="fr-icon-delete-line" aria-hidden="true"></span></button>';
@@ -12855,6 +13023,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     var ec = findCol(d.table, 'Etat demande'), cols = (state.colsByTable[d.table] || []).slice().sort(function (a, b) { return (b === ec) - (a === ec); });
     var vc = viewCols(V, cols), shown = vc.cols;
     var dcols = V.custom ? V.custom(d, V) : shown.map(function (c) { return { title: vc.names[c.id], sort: c, cell: function (r) { return viewCellHtml(c, r[c.id], d); } }; });
+    dcols.unshift({ title: 'Sélection', cls: 'v-sel', head: '<input type="checkbox" id="r-v-' + key + '-selall" aria-label="Sélectionner toutes les demandes affichées">', cell: function (r) { return '<input type="checkbox" class="v-selcb" data-vsel="' + r.id + '"' + (V.sel && V.sel[r.id] ? ' checked' : '') + ' aria-label="Sélectionner cette demande">'; } });
     var q = norm(V.q.trim()), terms = q ? q.split(/\s+/) : [];
     var tcol = findCol(d.table, 'Type'), selSt = ec ? viewSelection(V, viewOptions(d, ec)) : null;
     renderViewFilters(key, d, ec, tcol);
@@ -12871,13 +13040,88 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     var hiddenDef = V.st === null && ec ? d.rows.length - d.rows.filter(function (r) { return selSt.indexOf(r[ec.id] == null ? '' : String(r[ec.id])) !== -1; }).length : 0;
     cnt.textContent = list.length + ' ' + noun + (list.length > 1 ? 's' : '') + (list.length !== d.rows.length ? ' sur ' + d.rows.length : '') + (hiddenDef ? ' · ' + hiddenDef + ' masqué' + (hiddenDef > 1 ? 's' : '') + ' par le filtre d’état' : '');
     thead.innerHTML = '<tr>' + dcols.map(function (c) {
-      if (!c.sort) return '<th scope="col" class="v-actions">' + esc(c.title) + '</th>';
+      if (!c.sort) return '<th scope="col" class="' + (c.cls || 'v-actions') + '">' + (c.head != null ? c.head : esc(c.title)) + '</th>';
       var on = sc && sc.id === c.sort.id;
       return '<th scope="col"><button type="button" data-sort="' + esc(c.sort.id) + '">' + esc(c.title) + (on ? ' <span class="arrow">' + (V.dir === 1 ? '▲' : '▼') + '</span>' : '') + '</button></th>';
     }).join('') + '</tr>';
     rows.innerHTML = list.map(function (r) { return '<tr>' + dcols.map(function (c) { return '<td' + (c.cls ? ' class="' + c.cls + '"' : '') + '>' + c.cell(r) + '</td>'; }).join('') + '</tr>'; }).join('');
     stEl.hidden = !!list.length; if (!list.length) stEl.innerHTML = d.rows.length ? '<strong>Aucun résultat</strong>Aucune demande ne correspond à votre recherche.' : '<strong>Aucune demande</strong>La table est vide.';
+    V.view = list.map(function (r) { return r.id; }); V.sel = V.sel || {};
+    Object.keys(V.sel).forEach(function (k) { if (V.view.indexOf(+k) === -1) delete V.sel[k]; });
+    renderViewSel(key);
   }
+  /* Traitement en lot des demandes (renouvellements, avenants) */
+  function viewSelRows(key) { var V = VIEWS[key], d = REQ[V.req].data(); return d ? d.rows.filter(function (r) { return V.sel && V.sel[r.id]; }) : []; }
+  function bulkStates(key) {
+    var ec = (function () { var d = REQ[VIEWS[key].req].data(); return d && findCol(d.table, 'Etat demande'); })(), ch = (ec && ec.choices) || [];
+    return ch.filter(function (v) { return sigStep(v, ch) === 0 && CLOSED_STATES.indexOf(norm(v)) === -1; });
+  }
+  function renderViewSel(key) {
+    var V = VIEWS[key], P = 'v-' + key + '-', rows = viewSelRows(key), n = rows.length, d = REQ[V.req].data();
+    var host = $(P + 'selbar');
+    if (!host) { var tw = $(P + 'thead').closest('.table-wrap'); tw.insertAdjacentHTML('afterbegin', '<div class="toolbar selbar" id="r-' + P + 'selbar" hidden></div><div id="r-' + P + 'msg" aria-live="polite"></div>'); host = $(P + 'selbar'); }
+    var all = $(P + 'selall'); if (all) { all.checked = n > 0 && n === V.view.length; all.indeterminate = n > 0 && n < V.view.length; }
+    host.hidden = n === 0; if (!n || !d) { host.innerHTML = ''; return; }
+    var s1 = rows.filter(function (r) { return signKind(d, r) === 'sig1'; }).length, opts = bulkStates(key);
+    host.innerHTML = '<span class="selbar-n">' + n + (n > 1 ? ' demandes sélectionnées' : ' demande sélectionnée') + '</span>' +
+      '<button type="button" class="btn secondary btn-ghost btn-iconly ico-mail" data-vbulk="relance"' + (s1 ? '' : ' disabled title="Aucune demande « à la signature du réserviste » dans la sélection"') + '>Relancer la signature' + (s1 ? ' (' + s1 + ')' : '') + '</button>' +
+      (opts.length ? '<span class="tb-field" style="flex-direction:row;align-items:center;gap:.4rem"><label class="fr-sr-only" for="r-' + P + 'bst">Nouvel état</label><select class="select" id="r-' + P + 'bst" style="width:auto"><option value="">Changer l’état…</option>' + opts.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('') + '</select><button type="button" class="btn secondary sm" data-vbulk="state">Appliquer</button></span>' : '') +
+      '<button type="button" class="btn secondary btn-ghost btn-iconly ico-close" data-vbulk="clear">Tout désélectionner</button>';
+  }
+  function viewMsg(key, type, text) { var m = $('v-' + key + '-msg'); if (m) m.innerHTML = text ? '<div class="doc-alert ' + type + '" role="' + (type === 'error' ? 'alert' : 'status') + '"><p style="white-space:pre-line">' + esc(text) + '</p></div>' : ''; }
+  function relInfo(key, row) {
+    var V = VIEWS[key], base = REQ[V.req], d = base.data(), rec = renRecord(row, base), c = cfg(), g = function (lbs) { for (var i = 0; i < lbs.length; i++) { var col = findCol(c.table, lbs[i]); if (col && rec.raw[col.id] != null && String(rec.raw[col.id]).trim()) return String(rec.raw[col.id]).trim(); } return ''; };
+    var ecol = findCol(d.table, 'Email'), em = ecol && row[ecol.id] ? String(row[ecol.id]).trim() : g(['Adresse email', 'Email', 'Mail']);
+    return { email: em, civ: g(['Civilité']), nom: g(['NOM']), name: rec.id ? formatName(rec.id) : '' };
+  }
+  function relText(key, civNom) {
+    var what = key === 'ren' ? 'votre contrat de réserviste renouvelé' : 'votre avenant';
+    return { subject: 'Relance : signature de ' + what, body: 'Bonjour' + (civNom ? ' ' + civNom : '') + ',\n\nSauf erreur de notre part, nous n’avons pas encore reçu ' + what + ' signé.\nMerci de le signer et de nous le retourner dès que possible.\n\nCordialement,' };
+  }
+  var VALID_MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/, relRun = {};
+  function relanceOne(key, row) {
+    var i = relInfo(key, row);
+    if (!VALID_MAIL.test(i.email)) { viewMsg(key, 'error', 'Aucune adresse mail valide pour ' + (i.name || 'ce réserviste') + '.'); return; }
+    var t = relText(key, [i.civ, i.nom].filter(Boolean).join(' ')), a = document.createElement('a');
+    a.href = 'mailto:' + i.email + '?subject=' + encodeURIComponent(t.subject) + '&body=' + encodeURIComponent(t.body.replace(/\r?\n/g, '\r\n')); a.style.display = 'none'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    viewMsg(key, 'success', 'Relance préparée dans votre messagerie pour ' + (i.name || i.email) + ' : vérifiez le message puis envoyez-le.');
+  }
+  function relanceGroup(key) {
+    var d = REQ[VIEWS[key].req].data(), rows = viewSelRows(key).filter(function (r) { return signKind(d, r) === 'sig1'; }), sig = key + ':' + rows.map(function (r) { return r.id; }).join(',');
+    if (!rows.length) return;
+    if (!relRun[key] || relRun[key].sig !== sig) {
+      var em = [], seen = {}, skipped = 0;
+      rows.forEach(function (r) { var e = relInfo(key, r).email; if (VALID_MAIL.test(e)) { if (!seen[e.toLowerCase()]) { seen[e.toLowerCase()] = 1; em.push(e); } } else skipped++; });
+      if (!em.length) { viewMsg(key, 'error', 'Aucune adresse mail valide parmi les réservistes sélectionnés.'); return; }
+      var t = relText(key, ''), lots = [[]], len = 0;
+      em.forEach(function (e) { var l = encodeURIComponent(e).length + 3; if (len + l > 1500 && lots[lots.length - 1].length) { lots.push([]); len = 0; } lots[lots.length - 1].push(e); len += l; });
+      relRun[key] = { sig: sig, lots: lots, i: 0, t: t, skipped: skipped };
+    }
+    var R = relRun[key], lot = R.lots[R.i];
+    if (!(window.RSV && window.RSV.openGroup)) { viewMsg(key, 'error', 'Le module Réservations n’est pas disponible.'); return; }
+    window.RSV.openGroup(lot, R.t.subject, R.t.body, '', '', ''); R.i++;
+    var more = R.i < R.lots.length;
+    viewMsg(key, 'success', 'Relance groupée préparée dans votre messagerie : ' + lot.length + ' destinataire' + (lot.length > 1 ? 's' : '') + ' en Cci' + (R.lots.length > 1 ? ' (lot ' + R.i + '/' + R.lots.length + ')' : '') + (R.skipped ? ' · ' + R.skipped + ' sans adresse valide' : '') + '. Vérifiez-la puis envoyez-la.' + (more ? ' Cliquez de nouveau sur « Relancer la signature » pour le lot suivant.' : ''));
+    if (!more) relRun[key] = null;
+  }
+  function bulkState(key) {
+    var V = VIEWS[key], base = REQ[V.req], d = base.data(), ec = d && findCol(d.table, 'Etat demande'), sl = $('v-' + key + '-bst'), val = sl ? sl.value : '';
+    if (!ec || !val) { viewMsg(key, 'error', 'Choisissez le nouvel état à appliquer.'); return; }
+    var rows = viewSelRows(key); if (!rows.length) return;
+    viewMsg(key, 'info', 'Mise à jour de ' + rows.length + ' demande' + (rows.length > 1 ? 's' : '') + '…');
+    var f = {}, fails = 0; f[ec.id] = val;
+    rows.reduce(function (p, r) { return p.then(function () { return api.updateFields(d.table, r.id, f).catch(function () { fails++; }); }); }, Promise.resolve())
+      .then(function () { V.sel = {}; return base.loadData(); }).then(function () { onRequestsChanged(); viewMsg(key, fails ? 'warning' : 'success', (rows.length - fails) + ' demande' + (rows.length - fails > 1 ? 's' : '') + ' passée' + (rows.length - fails > 1 ? 's' : '') + ' à l’état « ' + val + ' »' + (fails ? ' · ' + fails + ' échec' + (fails > 1 ? 's' : '') : '') + '.'); });
+  }
+  ['ren', 'ave'].forEach(function (key) {
+    var P = 'v-' + key + '-';
+    $(P + 'thead').addEventListener('change', function (e) { if (e.target.id !== 'r-' + P + 'selall') return; var V = VIEWS[key]; V.sel = {}; if (e.target.checked) V.view.forEach(function (id) { V.sel[id] = true; }); renderView(key); });
+    $(P + 'rows').addEventListener('change', function (e) { var cb = e.target.closest('[data-vsel]'); if (!cb) return; var V = VIEWS[key]; V.sel = V.sel || {}; if (cb.checked) V.sel[cb.getAttribute('data-vsel')] = true; else delete V.sel[cb.getAttribute('data-vsel')]; renderViewSel(key); });
+    $(P + 'thead').closest('.table-wrap').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-vbulk]'); if (!b) return; var a = b.getAttribute('data-vbulk');
+      if (a === 'clear') { VIEWS[key].sel = {}; viewMsg(key, '', ''); renderView(key); } else if (a === 'relance') relanceGroup(key); else if (a === 'state') bulkState(key);
+    });
+  });
   function refreshView(key) { return REQ[VIEWS[key].req].loadData().then(function () { renderView(key); }); }
 
   /* Page « Statistiques » */
@@ -13522,6 +13766,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
       var row = d.rows.filter(function (r) { return r.id === id; })[0]; if (!row) return;
       var req = key === 'ave' && !base.owns(row) ? REQ.sus : base;
       if (act === 'edit' || act === 'sign') { V.confirmId = null; (req.owns(row) ? req : base).openWith(renRecord(row, base), row, act === 'sign' ? (b.getAttribute('data-kind') || 'sig1') : ''); return; }
+      if (act === 'relance') { relanceOne(key, row); return; }
       if (act === 'del') { V.confirmId = id; renderView(key); return; }
       if (act === 'del-no') { V.confirmId = null; renderView(key); return; }
       if (act === 'del-ok') {
@@ -14865,6 +15110,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
         if (state.slotAdmin) renderSlots();
         if (state.book) renderBook();
         if (window.RES && window.RES.rerender) window.RES.rerender();
+        if (window.PMG && window.PMG.refreshD) window.PMG.refreshD();
         if (!state.purged) purgeEmpty().then(function (n) { if (n) return load(); });
       });
     }).catch(function (e) { if (seq !== loadSeq) return; state.error = (e && e.message) || String(e); renderAll(); });
@@ -15289,15 +15535,17 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     return ensureLinkCol(tab).then(function (c) {
       if (!c || !ids.length) return;
       var n = new Date(), v = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 1000, f = {}; f[c.id] = v;
-      return Promise.all(ids.map(function (id) { return api.updateFields(state.cand.table, id, f); })).then(load);
+      return Promise.all(ids.map(function (id) { return api.updateFields(state.cand.table, id, f); })).then(load).then(function () { if (window.PMG && window.PMG.refresh) return window.PMG.refresh(); });
     }).catch(function (e) { showMsg('error', 'Date d’envoi non enregistrée : ' + ((e && e.message) || e) + '.'); });
   }
   function sendLink(tab, id) {
-    var p = state.cand && state.cand.rows.filter(function (r) { return r.id === id; })[0]; if (!p) return;
+    var p = state.cand && state.cand.rows.filter(function (r) { return r.id === id; })[0]; if (!p) return { ok: false, msg: 'Candidat introuvable dans la table des réservations.' };
     var res = inviteCand(tab, { row: p, cand: '', nid: '' });
-    if (!res.ok) { showMsg('error', res.msg); return; }
-    showMsg('success', 'Lien de réservation préparé dans votre messagerie : vérifiez le message puis envoyez-le. La date d’envoi est enregistrée.');
+    if (!res.ok) { showMsg('error', res.msg); return { ok: false, msg: res.msg }; }
+    var okMsg = 'Lien de réservation préparé dans votre messagerie : vérifiez le message puis envoyez-le. La date d’envoi est enregistrée.';
+    showMsg('success', okMsg);
     stampLinks(tab, [id]);
+    return { ok: true, msg: okMsg };
   }
   var lnkRun = null;
   function linkGroup() {
@@ -17556,6 +17804,19 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
       var h = $('list-h1'); h.className = fam.length < 2 ? 'fr-h3' : 'fr-sr-only'; h.style.marginBottom = fam.length < 2 ? '1rem' : '';
       showTab(want); return skipLoad && state.data.vmp ? Promise.resolve() : load();
     },
+    stepsFor: function () {
+      var out = { vemi: {}, psy: {} };
+      ['vemi', 'psy'].forEach(function (tab) {
+        var d = state.data[tab]; if (!d) return;
+        d.rows.forEach(function (r) {
+          var f = followOf(tab, r), m = personOf(tab, r), ck = cardKey(tab, r); if (!f || !m || !ck) return;
+          var dt = rowDate(tab, r), cur = out[tab][m.row.id];
+          if (!cur || (typeof dt === 'number' && dt > (cur.date || 0))) out[tab][m.row.id] = { card: ck, k: ck === 'toconfirm' ? 'toconfirm' : f.k, date: dt };
+        });
+      });
+      return out;
+    },
+    sendLink: function (tab, id) { return sendLink(tab, id); },
     panelItems: function () {
       if (!usesCards(state.tab)) return null;
       function tg(v) { return function () { state.filter = state.filter === v ? 'action' : v; $('flt-action').value = state.filter; renderList(); }; }
@@ -17728,7 +17989,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
       function on(vals) { var cur = checked(); return !D.statusDefault && vals.length > 0 && vals.every(function (v) { return cur.indexOf(v) !== -1; }); }
       var out = [];
       [['Déjà ESR', 'esr'], ['Doublons', 'dup'], ['Approche la limite d’âge', 'age']].forEach(function (x) { out.push({ sec: 'Affichages rapides', l: x[0], keep: true, run: function () { P.toggleAdv(x[1], 'oui'); }, on: function () { return P.suggestData().advOn[x[1]].indexOf('oui') !== -1; } }); });
-      [['Accès tests psychométriques à demander', 'psy'], ['Accès EAD à demander', 'ead']].forEach(function (x) { out.push({ sec: 'Accès', l: x[0], keep: true, run: function () { P.toggleAdv('acc', x[1]); }, on: function () { return P.suggestData().advOn.acc.indexOf(x[1]) !== -1; } }); });
+      [['Accès tests psychométriques à demander', 'psy'], ['Accès tests psychométriques demandé', 'psyd'], ['Accès EAD à demander', 'ead'], ['Accès EAD demandé', 'eadd']].forEach(function (x) { out.push({ sec: 'Accès', l: x[0], keep: true, run: function () { P.toggleAdv('acc', x[1]); }, on: function () { return P.suggestData().advOn.acc.indexOf(x[1]) !== -1; } }); });
       [['Dossiers finalisés', fin], ['Dossiers en cours', cours], ['Dossiers sans suite (rejets, abandons)', sans]].forEach(function (g) { if (g[1].length) out.push({ sec: 'Par état de dossier', l: g[0], keep: true, run: function () { toggle(g[1]); }, on: function () { return on(g[1]); } }); });
       var coursOpen = !D.statusDefault && cours.some(function (v) { return checked().indexOf(v) !== -1; });
       if (coursOpen) cours.forEach(function (v) { out.push({ sec: 'Dossiers en cours : détail des états', l: v, keep: true, run: function () { toggle([v]); }, on: function () { return on([v]); } }); });
