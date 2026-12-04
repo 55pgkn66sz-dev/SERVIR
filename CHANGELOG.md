@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 3.3.3
+- Page « Gérer les PMG » : elle regroupe maintenant tous les réglages d'affichage de l'Instruction : PMG, activation du menu et nouveau bloc « Modules de la page Instruction » (calques Incorporation et eTuteur, onglets Cérémonie, Ressources, Documents, réservations de véhicules et de matériel, gestion des repos). Les cases s'enregistrent immédiatement. La section « Fonctionnalités » du back office est supprimée.
+
 ## 3.3.2
 - Réservations (VEMI, Tests psy, VMP) : en sélection multiple, la confirmation du candidat et celle de l'antenne médicale sont dissociées : deux boutons, « Confirmer les rendez-vous aux candidats » (un message par personne) et « Confirmer les rendez-vous à l'antenne médicale » (brouillon groupé avec tableau et fiches), au lieu d'un seul bouton qui faisait les deux.
 
