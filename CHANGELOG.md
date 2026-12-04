@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 3.3.2
+- Réservations (VEMI, Tests psy, VMP) : en sélection multiple, la confirmation du candidat et celle de l'antenne médicale sont dissociées : deux boutons, « Confirmer les rendez-vous aux candidats » (un message par personne) et « Confirmer les rendez-vous à l'antenne médicale » (brouillon groupé avec tableau et fiches), au lieu d'un seul bouton qui faisait les deux.
+
 ## 3.3.1
 - Instruction : l'activation du menu se règle désormais sur la page « Gérer les PMG » (case « Menu Instruction actif », enregistrée immédiatement) et non plus dans le back office.
 

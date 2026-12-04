@@ -4362,7 +4362,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
 </div>
 
 <footer class="widget-footer" role="contentinfo">
-  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.3.1</span></p>
+  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.3.2</span></p>
   <div class="widget-footer__links">
   <button type="button" id="footer-access" class="fr-link fr-icon-user-add-line fr-link--icon-left" aria-haspopup="dialog" title="Demander l'accès à SERVIR">Demander l'accès</button>
   <button type="button" id="footer-contact" class="fr-link fr-icon-mail-line fr-link--icon-left" aria-haspopup="dialog" title="Contacter l'équipe projet">Contacter l'équipe projet</button>
@@ -15953,13 +15953,14 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     var cardsPast = usesCards(state.tab) && effFilter(state.tab) === 'card' && state.card[state.tab] === 'past';
     var fp = state.filter === 'pending' || cardsPast, fa = state.filter === 'absent' || (usesCards(state.tab) && effFilter(state.tab) === 'card' && state.card[state.tab] === 'absent');
     $('sel-link').hidden = !todo;
-    $('sel-service').hidden = true;
-    $('sel-person').hidden = fp || fa || todo;
+    var hasSvc = !!(SPECS[state.tab] && SPECS[state.tab].service), hideConf = fp || fa || todo;
+    $('sel-service').hidden = hideConf || !hasSvc;
+    $('sel-person').hidden = hideConf;
     $('sel-relance').hidden = todo || !(fp && (state.tab === 'vemi' || state.tab === 'vmp'));
     $('sel-reinvite').hidden = todo || !fa;
-    var sp = SPECS[state.tab], w = sp ? sp.personWord : 'candidat', t = 'Confirmer les rendez-vous aux ' + w + 's' + (sp && sp.service ? ' et à l’antenne médicale' : '');
+    var sp = SPECS[state.tab], w = sp ? sp.personWord : 'candidat', t = 'Confirmer les rendez-vous aux ' + w + 's';
     $('sel-person').title = t; $('sel-person').textContent = t;
-    $('sel-person').classList.toggle('ico-confirm-mail', !!(sp && sp.service)); $('sel-person').classList.toggle('ico-person-mail', !(sp && sp.service));
+    $('sel-service').title = 'Confirmer les rendez-vous à l’antenne médicale'; $('sel-service').textContent = 'Confirmer les rendez-vous à l’antenne médicale';
     var all = $('sel-all'); if (all) { all.checked = n > 0 && n === total; all.indeterminate = n > 0 && n < total; }
   }
   $('rows').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('[data-vmpexp]')) { e.preventDefault(); saveVmp(Number(e.target.closest('[data-vmped]').getAttribute('data-vmped')), 'save'); return; } if (e.key === 'Escape' && e.target.closest('[data-res], [data-vmped]')) { e.preventDefault(); e.stopPropagation(); var id = resEdit; resEdit = null; renderList(); var b = $('rows').querySelector('[data-resedit="' + id + '"]'); if (b) b.focus(); } });
@@ -15980,7 +15981,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     syncXsel();
   });
   $('sel-clear').addEventListener('click', function () { xsel = {}; Array.prototype.forEach.call($('rows').querySelectorAll('[data-xsel]'), function (cb) { cb.checked = false; }); syncXsel(); });
-  $('sel-service').addEventListener('click', function () { openPconf(); });
+  $('sel-service').addEventListener('click', function () { openPconf('service'); });
 
   function sendRelanceGroup() {
     var tab = state.tab, spec = SPECS[tab], d = state.data[tab]; if (!d || !spec.service) return;
@@ -16047,18 +16048,19 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     if (!validEmail(personEmail(tab, row))) return 'aucune adresse mail';
     return miss.length ? 'à renseigner : ' + miss.join(', ') : '';
   }
-  function openPconf() {
+  function openPconf(mode) {
+    mode = mode === 'service' ? 'service' : 'person';
     var tab = state.tab, d = state.data[tab]; if (!d) return;
     var dc = findCol(d.cols, 'Date'), hc = findCol(d.cols, 'Heure');
     var ids = d.rows.filter(function (r) { return xsel[r.id]; }).sort(function (a, b) { return (dc ? (a[dc.id] || 0) - (b[dc.id] || 0) : 0) || String(hc ? a[hc.id] || '' : '').localeCompare(String(hc ? b[hc.id] || '' : '')); }).map(function (r) { return r.id; });
     if (!ids.length) return;
-    pconf = { tab: tab, ids: ids, done: {}, ant: null };
-    if (SPECS[tab].service) {
+    pconf = { tab: tab, ids: ids, done: {}, ant: null, mode: mode };
+    if (SPECS[tab].service && mode === 'service') {
       var P = pconf; P.ant = { type: 'info', text: 'Préparation…', busy: true };
       buildServiceGroup(tab, ids, function (t) { P.ant.text = t; if (pconf === P) renderPconf(); }).then(function (r) { P.ant = r; }, function (e) { P.ant = { type: 'error', text: 'Le brouillon n’a pas pu être préparé (' + ((e && e.message) || e) + ').' }; })
         .then(function () { if (pconf === P) renderPconf(); return load(); });
     }
-    var first = ids.filter(function (id) { var r = d.rows.filter(function (x) { return x.id === id; })[0]; return r && !personWhy(tab, r, groupsOf(tab)); })[0];
+    var first = mode === 'service' ? null : ids.filter(function (id) { var r = d.rows.filter(function (x) { return x.id === id; })[0]; return r && !personWhy(tab, r, groupsOf(tab)); })[0];
     if (first != null) { send(tab, 'convocation', first); if (!state.msg || state.msg.type !== 'error') pconf.done[first] = true; }
     renderPconf();
     var ov = $('pmodal'); ov.hidden = false; document.body.style.overflow = 'hidden';
@@ -16075,8 +16077,12 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
   function renderPconf() {
     if (!pconf) return;
     var tab = pconf.tab, spec = SPECS[tab], d = state.data[tab], groups = groupsOf(tab), nDone = Object.keys(pconf.done).length;
-    $('pmodal-title').textContent = 'Confirmer les rendez-vous ' + spec.title + (pconf.ant ? '' : ' aux ' + spec.personWord + 's');
+    $('pmodal-title').textContent = pconf.mode === 'service' ? 'Confirmer les rendez-vous ' + spec.title + ' à l’antenne médicale' : 'Confirmer les rendez-vous ' + spec.title + ' aux ' + spec.personWord + 's';
     var A = pconf.ant, W = spec.personWord.charAt(0).toUpperCase() + spec.personWord.slice(1);
+    if (pconf.mode === 'service') {
+      $('pmodal-body').innerHTML = A ? '<div class="doc-alert ' + (A.type === 'info' ? 'info' : A.type) + '" role="status" style="margin:0 0 16px"><p style="white-space:pre-line">' + esc(A.text) + '</p>' + (A.draft ? '<p style="margin-top:8px"><a class="btn secondary sm ico-download" href="' + A.draft.url + '" download="' + esc(A.draft.name) + '">Télécharger le brouillon</a></p>' : '') + '</div><div class="cf-actions"><button type="button" class="btn secondary" id="x-pconf-close2">Fermer</button></div>' : '';
+      return;
+    }
     var antHtml = A ? '<h3 class="bo-h3" style="margin:0 0 8px">1. Antenne médicale</h3><div class="doc-alert ' + (A.type === 'info' ? 'info' : A.type) + '" role="status" style="margin:0 0 16px"><p style="white-space:pre-line">' + esc(A.text) + '</p>' +
       (A.draft ? '<p style="margin-top:8px"><a class="btn secondary sm ico-download" href="' + A.draft.url + '" download="' + esc(A.draft.name) + '">Télécharger le brouillon</a></p>' : '') + '</div>' +
       '<h3 class="bo-h3" style="margin:0 0 4px">2. ' + esc(W) + 's : un message par personne</h3>' : '';
@@ -16092,7 +16098,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
       '<div class="table-wrap"><table class="doc-table"><caption class="fr-sr-only">Rendez-vous sélectionnés</caption><thead><tr><th scope="col">' + esc(spec.personWord.charAt(0).toUpperCase() + spec.personWord.slice(1)) + '</th><th scope="col" class="doc-actions"><span class="fr-sr-only">Action</span></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<div class="cf-actions"><button type="button" class="btn secondary" id="x-pconf-close2">Fermer</button></div>';
   }
-  $('sel-person').addEventListener('click', openPconf);
+  $('sel-person').addEventListener('click', function () { openPconf('person'); });
   $('pmodal-close').addEventListener('click', closePconf);
   $('pmodal').addEventListener('mousedown', function (e) { if (e.target === $('pmodal')) closePconf(); });
   $('pmodal').addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePconf(); } });
@@ -28956,14 +28962,17 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     ['VEMI : confirmation groupée (tableau + zip)', function () {
       return rsv('vemi').then(function () {
       var all = $('x-sel-all'); all.checked = true; all.dispatchEvent(new Event('change', { bubbles: true }));
-      $('x-sel-person').click();
+      $('x-sel-service').click();
       return until(function () { return cap.length; }, 30000).then(files).then(function (f) {
         var d = f.filter(function (x) { return /\.eml$/.test(x.name); })[0]; check('Brouillon groupé téléchargé', d); if (!d) return;
         var e = eml(d.data);
         check('Un seul tableau joint', e.parts.filter(function (p) { return /\.xlsx$/.test(p.name); }).length === 1);
         check('Fiches dans un .zip', e.parts.some(function (p) { return /\.zip$/.test(p.name); }));
         check('Corps détaillé par antenne', / :\r?\n- /.test(e.body || ''));
-        check('Liste « Écrire » par personne', document.querySelector('#x-pmodal-body [data-pconf]'));
+        check('Confirmation antenne seule : pas de liste par personne', !document.querySelector('#x-pmodal-body [data-pconf]'));
+        $('x-pmodal-close').click();
+        $('x-sel-person').click();
+        check('Confirmation candidats seule : liste « Écrire » par personne, sans brouillon antenne', document.querySelector('#x-pmodal-body [data-pconf]') && !document.querySelector('#x-pmodal-body a[download]'));
         $('x-pmodal-close').click();
       });
       });
