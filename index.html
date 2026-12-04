@@ -3387,7 +3387,6 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
       </div>
       <button type="button" class="btn secondary ico-filter" id="btn-filters">Filtre avancé</button>
       <button type="button" class="btn secondary btn-iconly ico-refresh" id="flt-reset" disabled title="Réinitialiser les filtres">Réinitialiser les filtres</button>
-      <div class="vmode" role="group" aria-label="Affichage des candidats"><button type="button" class="btn sm secondary vm-btn" id="vm-list" aria-pressed="true">Liste</button><button type="button" class="btn sm secondary vm-btn" id="vm-d" aria-pressed="false">Suivi par PMG</button></div>
       <div class="count" id="count" aria-live="polite"></div>
       <div class="tb-actions">
         <button type="button" class="btn secondary btn-ghost btn-iconly ico-refresh" id="btn-agorh" title="Intégrer les réponses au formulaire d’affectation (candidatures Agorh@)">Réponses Agorh@</button>
@@ -4361,7 +4360,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
 </div>
 
 <footer class="widget-footer" role="contentinfo">
-  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.2.1</span></p>
+  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.2.2</span></p>
   <div class="widget-footer__links">
   <button type="button" id="footer-access" class="fr-link fr-icon-user-add-line fr-link--icon-left" aria-haspopup="dialog" title="Demander l'accès à SERVIR">Demander l'accès</button>
   <button type="button" id="footer-contact" class="fr-link fr-icon-mail-line fr-link--icon-left" aria-haspopup="dialog" title="Contacter l'équipe projet">Contacter l'équipe projet</button>
@@ -5087,7 +5086,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
 
   function searchColumns(c) {
     var cols = [], seen = {};
-    ['NOM', 'Prénom', 'NID', 'Nigend', 'N_Cand', 'Numéro de téléphone', 'Email', 'N° candidature', 'DDN'].forEach(function (l) { var col = findCol(c.table, l); if (col && !seen[col.id]) { seen[col.id] = true; cols.push(col); } });
+    ['NOM', 'Prénom', 'NID', 'Nigend', 'N_Cand', 'Numéro de téléphone', 'Email', 'N° candidature', 'DDN', 'PMG'].forEach(function (l) { var col = findCol(c.table, l); if (col && !seen[col.id]) { seen[col.id] = true; cols.push(col); } });
     return cols;
   }
   function searchHay(r, cols) {
@@ -5225,9 +5224,8 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
   }
 
   /* Suivi par PMG (vue D) : une frise de pastilles par candidat, groupée par PMG souhaitée */
-  var viewMode = (function () { try { return sessionStorage.getItem('servirCandMode') === 'd' ? 'd' : 'list'; } catch (e) { return 'list'; } })();
+  var viewMode = 'd'; /* la vue Suivi par PMG est la seule vue de la page Candidats */
   var dMsg = null;
-  function setMode(m) { viewMode = m === 'd' ? 'd' : 'list'; try { sessionStorage.setItem('servirCandMode', viewMode); } catch (e) {} renderList(); }
   function shortDay(v) { if (typeof v !== 'number') return ''; var d = new Date(v * 1000); return ('0' + d.getUTCDate()).slice(-2) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2); }
   var D_ICON = {
     ok: 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z',
@@ -5332,11 +5330,8 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
   function applyMode() {
     var d = viewMode === 'd', t = $('rows').closest('table'), box = $('d-wrap');
     if (t) t.hidden = d; box.hidden = !d;
-    $('vm-list').setAttribute('aria-pressed', String(!d)); $('vm-d').setAttribute('aria-pressed', String(d));
     if (d) renderD();
   }
-  $('vm-list').addEventListener('click', function () { if (viewMode !== 'list') setMode('list'); });
-  $('vm-d').addEventListener('click', function () { if (viewMode !== 'd') setMode('d'); });
   $('d-wrap').addEventListener('change', function (e) {
     var cb = e.target.closest('[data-dsel]'); if (!cb) return;
     if (cb.checked) sel[cb.getAttribute('data-dsel')] = true; else delete sel[cb.getAttribute('data-dsel')];

@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 3.2.2
+- Page Candidats : la vue « Suivi par PMG » devient la seule vue (le bouton « Liste » est retiré). La barre de recherche reconnaît aussi la PMG (ex. « 2027/3 »), en plus de la rubrique « Par PMG » du panneau de filtres.
+
 ## 3.2.1
 - Réservations VMP : mêmes cartes que VEMI et Tests psy (« RDV à confirmer », « RDV confirmés à venir », « RDV échus sans résultat », « Absents », « Créneaux »), avec le bouton « Réserviste » / « Antenne » par ligne.
 - Les cinq cartes tiennent maintenant sur une seule ligne (leur style était écrasé par celui d'une autre fenêtre).
