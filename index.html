@@ -1725,6 +1725,18 @@ window.__fillRows = function (tb, items, fn, onChunk) {
   .x-table tr.x-dup td { background: var(--blue-tint); }
   .x-table tr.x-dup td.x-sticky { background: var(--blue-tint); }
   .x-off { color: var(--muted); }
+  .x-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; margin: 0 0 1rem; } @media (max-width: 900px) { .x-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .x-card { text-align: left; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-top: 4px solid var(--border-strong); padding: .6rem .9rem; cursor: pointer; }
+  .x-card b { display: block; font-size: 1.75rem; line-height: 1.15; color: var(--ink); }
+  .x-card > span { font-size: .875rem; }
+  .x-card:hover { background: var(--row-hover); }
+  .x-card[aria-pressed="true"] { border-color: var(--blue); border-top-color: var(--blue); background: var(--blue-tint); }
+  .x-card.is-alert { border-top-color: var(--text-default-error); } .x-card.is-alert b { color: var(--text-default-error); }
+  .x-card.is-alt { border-style: dashed; border-top-style: solid; }
+  .x-cf.is-done, .x-cf.is-done:disabled { background: #18753c; border-color: #18753c; color: #fff; opacity: 1; }
+  .x-lnk-ok { color: var(--text-default-success); font-weight: 700; }
+  .x-rel { display: block; font-size: .75rem; color: var(--muted); } .x-rel.is-late { color: var(--text-default-error); font-weight: 700; } .x-rel.is-soon { color: #b34000; font-weight: 700; }
+  .x-sub { display: block; font-size: .8125rem; color: var(--muted); }
   .x-table tr.x-conflict td, .x-table tr.x-conflict td.x-sticky { background: color-mix(in srgb, #b34000 11%, var(--bg)); }
   .x-tab-warn { color: #b34000; font-weight: 700; margin-left: .25rem; }
   .x-cf-bar { margin: 0 0 1rem; padding: 1.1rem 1.5rem 1.25rem; border-radius: 1rem; background: var(--bg); box-shadow: 0 1rem 2.5rem rgba(20, 10, 30, 0.25), 0 2px 8px rgba(20, 10, 30, 0.12); display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
@@ -3903,6 +3915,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     <h1 class="fr-sr-only" id="x-list-h1">Réservations</h1>
     <div id="x-msg-zone" aria-live="polite"></div>
     <div id="x-conflict-bar" aria-live="polite"></div>
+    <div id="x-cards" class="x-cards" role="group" aria-label="Situations des rendez-vous" hidden></div>
 
     <div class="toolbar">
       <div class="tb-field tb-search">
@@ -3935,6 +3948,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
         <button type="button" class="btn secondary btn-ghost btn-iconly ico-person-mail" id="x-sel-person" title="Confirmer les rendez-vous aux personnes">Confirmer les rendez-vous aux personnes</button>
         <button type="button" class="btn secondary btn-ghost btn-iconly ico-ant-mail" id="x-sel-relance" title="Relancer l’antenne médicale pour les résultats" hidden>Relancer l’antenne médicale pour les résultats</button>
         <button type="button" class="btn secondary btn-ghost btn-iconly ico-calendar" id="x-sel-reinvite" title="Réinviter à réserver" hidden>Réinviter à réserver</button>
+        <button type="button" class="btn secondary btn-ghost btn-iconly ico-calendar" id="x-sel-link" title="Envoyer le lien de réservation" hidden>Envoyer le lien de réservation</button>
         <button type="button" class="btn secondary btn-ghost btn-iconly ico-ant-mail" id="x-sel-service" title="Confirmer les rendez-vous à l’antenne médicale">Confirmer les rendez-vous à l’antenne médicale</button>
         <button type="button" class="btn secondary btn-ghost btn-iconly ico-close" id="x-sel-clear" title="Tout désélectionner">Tout désélectionner</button>
       </div>
@@ -4326,7 +4340,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
 </div>
 
 <footer class="widget-footer" role="contentinfo">
-  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.0.9</span></p>
+  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.1.0</span></p>
   <div class="widget-footer__links">
   <button type="button" id="footer-access" class="fr-link fr-icon-user-add-line fr-link--icon-left" aria-haspopup="dialog" title="Demander l'accès à SERVIR">Demander l'accès</button>
   <button type="button" id="footer-contact" class="fr-link fr-icon-mail-line fr-link--icon-left" aria-haspopup="dialog" title="Contacter l'équipe projet">Contacter l'équipe projet</button>
@@ -12178,6 +12192,8 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
       var al = { DATE_DEBUT: 'Date de début nouveau contrat', DATE_FIN: 'Date de fin nouveau contrat', DATE_EFFET: 'Date effet', JUSQUAU: 'Suspension jusqu\'au', TYPE_DEMANDE: 'Type', AFFECTATION_DEMANDEE: 'Affectation demandée', CRT_SOUHAITEE: 'CRT souhaitée' };
       Object.keys(al).forEach(function (k) { var col = findCol(R.table, al[k]); out[k] = col ? val(col) : (out[k] || ''); });
       if (!out.TYPE_DEMANDE && K.id === 'ren') out.TYPE_DEMANDE = 'Renouvellement';
+      // Date de fin du contrat absente (colonne manquante ou vide) : un an après le début, moins un jour (règle du PPE).
+      if (!String(out.DATE_FIN || '').trim() && K.id === 'ren') { var dcol = findCol(R.table, al.DATE_DEBUT), dsec = dcol ? row[dcol.id] : null; if (typeof dsec === 'number') out.DATE_FIN = fmtDate(ppeEndSec(dsec)); }
       // N° chrono du contrat (renouvellement : N° ESR) ou de l'avenant (N° avenant), saisi au passage à la signature : dans la demande, sinon dans la fiche du réserviste.
       var nvNames = K.id === 'ren' ? ['N_ESR', 'N° ESR'] : ['N_avenant', 'N° avenant'], nv = '', ni, nc;
       for (ni = 0; ni < nvNames.length && !nv; ni++) { nc = findCol(R.table, nvNames[ni]); if (nc) nv = val(nc); }
@@ -14644,7 +14660,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     opts: {}, draft: {}, tab: 'vmp', tables: [], data: { vmp: null, vemi: null, psy: null }, cand: null, ant: null,
     slots: { vmp: null, vemi: null, psy: null }, slotAdmin: null,
     res: null, book: null,
-    q: '', filter: 'action', sort: { col: '', dir: 1 }, view: [], msg: null, error: '', read: null, dup: null, busy: false, confirmDelete: null,
+    q: '', filter: 'action', card: { vemi: 'toconfirm', psy: 'toconfirm' }, todoView: [], sort: { col: '', dir: 1 }, view: [], msg: null, error: '', read: null, dup: null, busy: false, confirmDelete: null,
     editCell: null
   };
   function $(id) { return document.getElementById('x-' + id); }
@@ -15174,6 +15190,132 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     ['Nigend', 'NID', 'N° candidature', SPECS[tab].person, SPECS[tab].email, 'Email', 'Affectation', SPECS[tab].antenne, 'Date', 'Heure', 'DDN'].forEach(function (l) { if (!l) return; var c = findCol(d.cols, l); if (c) parts.push(textOf(c, row[c.id])); });
     var hay = norm(parts.join(' ')); return hay + ' ' + hay.replace(/[\s.\-\/]/g, '');
   }
+
+  /* Cartes de suivi (VEMI, tests psychométriques) */
+  function usesCards(tab) { return tab === 'vemi' || tab === 'psy'; }
+  function effFilter(tab) { return usesCards(tab) ? (state.filter === 'dup' || state.filter === 'conflict' ? state.filter : 'card') : state.filter; }
+  function cardKey(tab, row) {
+    var f = followOf(tab, row), spec = SPECS[tab]; if (!f) return '';
+    if (f.k === 'toconfirm') return 'toconfirm';
+    if (f.k === 'confirmed') return spec.service && !isYes(val(tab, row, spec.sentService)) ? 'toconfirm' : 'upcoming';
+    if (f.k === 'pending' || f.k === 'late') return 'past';
+    return '';
+  }
+  var LINK_LABEL = { vemi: 'Lien VEMI envoyé le', psy: 'Lien tests psy envoyé le' };
+  function linkCol(tab) { return state.cand ? findCol(state.cand.cols, LINK_LABEL[tab]) : null; }
+  function todoRows(tab) {
+    var C = state.cand, d = state.data[tab], F = FOLLOW[tab]; if (!C || !d || !F) return [];
+    var resCol = findCol(C.cols, F.res), stCol = findCol(C.cols, 'Etat candidature'), has = {};
+    d.rows.forEach(function (r) { var f = followOf(tab, r); if (f && (f.k === 'absent' || f.k === 'moved')) return; var m = personOf(tab, r); if (m) has[m.row.id] = true; });
+    return C.rows.filter(function (p) {
+      if (has[p.id] || noVemiOrigin(tab, p)) return false;
+      if (stCol && /rejet|abandon|refus|admis|sans suite/.test(norm(String(textOf(stCol, p[stCol.id]) || '')))) return false;
+      var res = resCol ? String(textOf(resCol, p[resCol.id]) || '').trim() : ''; return !res || norm(res) === 'absent';
+    });
+  }
+  function relDays(sec) {
+    var day = dayOf(sec); if (day == null) return '';
+    var n = day - todayDay();
+    if (n === 0) return '<span class="x-rel is-soon">aujourd’hui</span>';
+    if (n === 1) return '<span class="x-rel is-soon">demain</span>';
+    if (n > 1) return '<span class="x-rel">dans ' + n + ' j</span>';
+    return '<span class="x-rel' + (-n > prmNum('lateDays') ? ' is-late' : '') + '">il y a ' + (-n) + ' j</span>';
+  }
+  function renderCards(tab) {
+    var box = $('cards'), on = usesCards(tab) && !!state.data[tab];
+    box.hidden = !on; var fa = $('flt-action'); if (fa && fa.closest('.tb-field')) fa.closest('.tb-field').hidden = usesCards(tab);
+    $('btn-slots').hidden = usesCards(tab);
+    if (!on) return;
+    var d = state.data[tab], n = { todo: todoRows(tab).length, toconfirm: 0, upcoming: 0, past: 0, late: 0 };
+    d.rows.forEach(function (r) { var k = cardKey(tab, r); if (k) n[k]++; if (k === 'past') { var f = followOf(tab, r); if (f && f.k === 'late') n.late++; } });
+    var T = [['todo', (tab === 'vemi' ? 'VEMI' : 'Tests psychométriques') + ' à réaliser', false], ['toconfirm', 'RDV à confirmer', false], ['upcoming', 'RDV confirmés à venir', false], ['past', 'RDV échus sans résultat', n.late > 0]];
+    box.innerHTML = T.map(function (c) { return '<button type="button" class="x-card' + (c[2] ? ' is-alert' : '') + '" data-card="' + c[0] + '" aria-pressed="' + (state.card[tab] === c[0]) + '"><b>' + n[c[0]] + '</b><span>' + c[1] + '</span></button>'; }).join('') +
+      '<button type="button" class="x-card is-alt" data-card="slots" title="Ouvrir la gestion des créneaux"><b aria-hidden="true">◷</b><span>Créneaux</span></button>';
+  }
+  $('cards').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-card]'); if (!b) return; var k = b.getAttribute('data-card');
+    if (k === 'slots') { $('btn-slots').hidden = false; $('btn-slots').click(); $('btn-slots').hidden = true; return; }
+    state.card[state.tab] = k; state.filter = 'action'; $('flt-action').value = 'action'; xsel = {}; lnkRun = null; renderList();
+  });
+  function cfBtn(tab, row, kind, groups) {
+    var spec = SPECS[tab], sent = isYes(val(tab, row, kind === 'person' ? spec.sentPerson : spec.sentService)), why = '';
+    if (kind === 'person') why = personWhy(tab, row, groups);
+    else {
+      var miss = missingFields(tab, row, 'service'), addrs = antenneAddrs(tab, row);
+      why = isDup(tab, row, groups) ? 'doublon à traiter d’abord' : inConflict(tab, row) ? 'conflit de créneau à traiter d’abord' : miss.length ? 'à renseigner : ' + miss.join(', ') : !state.ant ? 'table Antennes medicales introuvable' : !addrs.length ? antWhy(tab, row) : '';
+    }
+    var lab = kind === 'person' ? 'Candidat' : 'Antenne', t = (kind === 'person' ? 'Confirmer le rendez-vous au candidat' : 'Confirmer le rendez-vous à l’antenne médicale') + (sent ? ' — déjà fait (cliquer pour renvoyer)' : why ? ' (' + why + ')' : '');
+    return '<td><button type="button" class="btn sm x-cf' + (sent ? ' is-done' : ' secondary') + '" data-act="' + kind + '" data-id="' + row.id + '" title="' + esc(t) + '" aria-label="' + esc(t) + '"' + (why && !sent ? ' disabled' : '') + '>' + (sent ? '✓ ' : '') + lab + '</button></td>';
+  }
+  function todoSearch(p, terms) {
+    if (!terms.length) return true; var C = state.cand, parts = [];
+    ['NOM', 'Prénom', 'NID', 'N° candidature', 'Affectation', 'PMG', 'Email'].forEach(function (l) { var c = findCol(C.cols, l); if (c) parts.push(textOf(c, p[c.id])); });
+    var hay = norm(parts.join(' ')); return terms.every(function (t) { return hay.indexOf(t) !== -1; });
+  }
+  function renderTodo(tab) {
+    var C = state.cand, thead = $('thead'), rows = $('rows'), stateEl = $('state'), lc = linkCol(tab);
+    var q = norm($('q').value.trim()), terms = q ? q.split(/\s+/) : [];
+    var g = function (p, l) { var c = findCol(C.cols, l); return c ? String(textOf(c, p[c.id]) || '').trim() : ''; };
+    var list = todoRows(tab).filter(function (p) { return todoSearch(p, terms); });
+    list.sort(function (a, b) {
+      var sa = lc && typeof a[lc.id] === 'number' ? 1 : 0, sb = lc && typeof b[lc.id] === 'number' ? 1 : 0; if (sa !== sb) return sa - sb;
+      return (g(a, 'NOM') + g(a, 'Prénom')).localeCompare(g(b, 'NOM') + g(b, 'Prénom'));
+    });
+    state.todoView = list; state.view = [];
+    if (xselTab !== tab + ':todo') { xsel = {}; xselTab = tab + ':todo'; }
+    var shown = {}; list.forEach(function (p) { shown[p.id] = true; }); Object.keys(xsel).forEach(function (k) { if (!shown[k]) delete xsel[k]; });
+    $('count').textContent = list.length + (list.length > 1 ? ' candidats' : ' candidat');
+    var lbl = tab === 'vemi' ? 'VEMI' : 'tests psychométriques';
+    thead.innerHTML = '<tr><th scope="col" class="x-sticky"><input type="checkbox" class="x-selcb" id="x-sel-all" aria-label="Sélectionner tous les candidats affichés"></th><th scope="col">Candidat</th><th scope="col">PMG souhaitée</th><th scope="col">Affectation</th><th scope="col">Email</th><th scope="col">Lien envoyé le</th></tr>';
+    rows.innerHTML = list.map(function (p) {
+      var nm = [g(p, 'NOM'), g(p, 'Prénom')].filter(Boolean).join(' ') || '—', em = g(p, 'Email'), when = lc && typeof p[lc.id] === 'number' ? p[lc.id] : null, ok = validEmail(em);
+      var nid = g(p, 'N° candidature') || g(p, 'NID');
+      var cell = when != null
+        ? '<span class="x-lnk-ok">✓ ' + esc(fmtDate(when)) + '</span> <button type="button" class="btn sm secondary btn-ghost" data-act="link" data-id="' + p.id + '" title="Renvoyer le lien de réservation">Renvoyer</button>'
+        : '<button type="button" class="btn sm" data-act="link" data-id="' + p.id + '"' + (ok ? '' : ' disabled') + ' title="' + (ok ? 'Envoyer le lien de réservation (' + lbl + ')' : 'aucune adresse mail') + '">Envoyer le lien</button>';
+      return '<tr data-id="' + p.id + '"><td class="x-sticky x-actions"><input type="checkbox" class="x-selcb" data-xsel="' + p.id + '"' + (xsel[p.id] ? ' checked' : '') + ' aria-label="Sélectionner ' + esc(nm) + '"></td>' +
+        '<td><strong>' + esc(nm) + '</strong>' + (nid ? '<span class="x-sub">N° candidature ' + esc(nid) + '</span>' : '') + '</td><td>' + esc(g(p, 'PMG') || '—') + '</td><td>' + esc(g(p, 'Affectation') || '—') + '</td><td>' + (em ? esc(em) : '<span class="x-off">—</span>') + '</td><td>' + cell + '</td></tr>';
+    }).join('');
+    syncXsel();
+    if (!list.length) { stateEl.hidden = false; stateEl.innerHTML = '<strong>Tout est à jour</strong>Aucun candidat ne reste à inscrire aux ' + lbl + '.'; } else stateEl.hidden = true;
+  }
+  function ensureLinkCol(tab) {
+    var c = linkCol(tab); if (c) return Promise.resolve(c);
+    if (!(window.grist && window.grist.docApi && state.cand)) return Promise.resolve(null);
+    var lab = LINK_LABEL[tab];
+    return Promise.resolve(window.grist.docApi.applyUserActions([['AddColumn', state.cand.table, makeId(lab) || 'Lien_envoye', { type: 'Date', label: lab, isFormula: false }]])).then(load).then(function () { return linkCol(tab); }, function () { return null; });
+  }
+  function stampLinks(tab, ids) {
+    return ensureLinkCol(tab).then(function (c) {
+      if (!c || !ids.length) return;
+      var n = new Date(), v = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 1000, f = {}; f[c.id] = v;
+      return Promise.all(ids.map(function (id) { return api.updateFields(state.cand.table, id, f); })).then(load);
+    }).catch(function (e) { showMsg('error', 'Date d’envoi non enregistrée : ' + ((e && e.message) || e) + '.'); });
+  }
+  function sendLink(tab, id) {
+    var p = state.cand && state.cand.rows.filter(function (r) { return r.id === id; })[0]; if (!p) return;
+    var res = inviteCand(tab, { row: p, cand: '', nid: '' });
+    if (!res.ok) { showMsg('error', res.msg); return; }
+    showMsg('success', 'Lien de réservation préparé dans votre messagerie : vérifiez le message puis envoyez-le. La date d’envoi est enregistrée.');
+    stampLinks(tab, [id]);
+  }
+  var lnkRun = null;
+  function linkGroup() {
+    var tab = state.tab, ids = Object.keys(xsel).map(Number), rows = state.cand.rows.filter(function (r) { return ids.indexOf(r.id) !== -1; }), sig = tab + ':' + ids.join(',');
+    if (!lnkRun || lnkRun.sig !== sig) {
+      var g = prepareGroupCand(tab, rows.map(function (r) { return { row: r, cand: '', nid: '' }; }));
+      if (g.error) { showMsg('error', g.error); return; }
+      if (!g.emails.length) { showMsg('error', 'Aucune adresse mail valide parmi les candidats sélectionnés.'); return; }
+      var base = ('mailto:?subject=' + encodeURIComponent(g.subject) + '&body=' + encodeURIComponent(g.body.replace(/\r?\n/g, '\r\n')) + (g.cc ? '&cc=' + encodeURIComponent(g.cc) : '') + '&bcc=').length, lots = [[]], len = base;
+      g.emails.forEach(function (em) { var l = encodeURIComponent(em).length + 3; if (len + l > 1900 && lots[lots.length - 1].length) { lots.push([]); len = base; } lots[lots.length - 1].push(em); len += l; });
+      lnkRun = { sig: sig, g: g, lots: lots, i: 0, rows: rows };
+    }
+    var R = lnkRun, lot = R.lots[R.i]; openGroup(lot, R.g.subject, R.g.body, R.g.cc, R.g.replyTo, R.g.to); R.i++;
+    var more = R.i < R.lots.length;
+    showMsg('success', 'Lien de réservation préparé dans votre messagerie : ' + lot.length + ' destinataire' + (lot.length > 1 ? 's' : '') + ' en Cci' + (R.lots.length > 1 ? ' (lot ' + R.i + '/' + R.lots.length + ')' : '') + (R.g.skipped ? ' · ' + R.g.skipped + ' sans adresse valide' : '') + '. Vérifiez-le puis envoyez-le.' + (more ? ' Cliquez de nouveau pour le lot suivant.' : ''));
+    if (!more) { var ok = R.rows.filter(function (r) { return validEmail(personRowEmail(tab, r)) && !noVemiOrigin(tab, r); }).map(function (r) { return r.id; }); lnkRun = null; xsel = {}; stampLinks(tab, ok).then(renderList); }
+  }
+  $('sel-link').addEventListener('click', linkGroup);
   function renderList() {
     var tab = state.tab, spec = SPECS[tab], d = state.data[tab], thead = $('thead'), rows = $('rows'), stateEl = $('state');
     $('list-h1').textContent = { vmp: 'Convocations à la visite médicale périodique (VMP)', vemi: 'Convocations à la visite d’expertise médicale initiale (VEMI)', psy: 'Convocations aux tests psychométriques' }[tab] || 'Réservations ' + spec.title;
@@ -15182,14 +15324,19 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
       stateEl.hidden = false; stateEl.innerHTML = '<strong>Table introuvable</strong>La table des réservations « ' + esc(spec.title) + ' » n’a pas été trouvée : contactez l’administrateur.';
       return;
     }
+    renderCards(tab);
+    if (usesCards(tab) && state.card[tab] === 'todo') { renderTodo(tab); return; }
+    var cardMode = usesCards(tab), cardNow = cardMode ? state.card[tab] : '';
     var dispLabels = [spec.person, spec.key, 'Affectation', 'Date', 'Heure'].concat(spec.antenne ? [spec.antenne] : []);
     var cols = dispLabels.map(function (l) { return findCol(d.cols, l); }).filter(Boolean), groups = groupsOf(tab);
     state.conf = conflictsOf(tab); renderConflictBar(); renderTabWarn();
     var q = norm($('q').value.trim()), terms = q ? q.split(/\s+/) : [];
     var list = d.rows.filter(function (r) {
-      if (state.filter === 'dup' && !isDup(tab, r, groups)) return false;
-      if (state.filter === 'conflict' && !inConflict(tab, r)) return false;
-      if (state.filter === 'action' && !needsAction(tab, r, groups)) return false;
+      var fl = effFilter(tab);
+      if (fl === 'dup' && !isDup(tab, r, groups)) return false;
+      if (fl === 'conflict' && !inConflict(tab, r)) return false;
+      if (fl === 'card' && cardKey(tab, r) !== cardNow) return false;
+      if (fl === 'action' && !needsAction(tab, r, groups)) return false;
       if (state.filter === 'pending' || state.filter === 'absent') { var fw = followOf(tab, r); if (!fw || (state.filter === 'absent' ? fw.k !== 'absent' : fw.k !== 'pending' && fw.k !== 'late')) return false; }
       if (!terms.length) return true;
       var hay = searchHay(tab, r);
@@ -15204,14 +15351,15 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     state.view = list;
     var selOn = true;
     if (xselTab !== tab) { xsel = {}; xselTab = tab; }
+    state.todoView = [];
     var shown = {}; list.forEach(function (r) { shown[r.id] = true; }); Object.keys(xsel).forEach(function (k) { if (!shown[k]) delete xsel[k]; });
     if (tab === 'vemi' && window.__xlsxReady) window.__xlsxReady().catch(function () {});
     $('count').textContent = list.length + (list.length > 1 ? ' réservations' : ' réservation') + (list.length !== d.rows.length ? ' sur ' + d.rows.length : '');
-    var follow = !!FOLLOW[tab];
+    var follow = !!FOLLOW[tab] && (!cardMode || cardNow === 'past'), cfCols = cardMode && (cardNow === 'toconfirm' || cardNow === 'upcoming');
     thead.innerHTML = '<tr><th scope="col" class="x-sticky">' + (selOn ? '<input type="checkbox" class="x-selcb" id="x-sel-all" aria-label="Sélectionner toutes les réservations affichées">' : '') + 'Actions</th>' + (follow ? '<th scope="col">Suivi</th>' : '') + cols.map(function (c) {
       var on = state.sort.col && norm(state.sort.col) === norm(c.label);
       return '<th scope="col"><button type="button" data-sort="' + esc(c.label) + '">' + esc((tab === 'vemi' || tab === 'psy') && c.label === 'NID' ? 'NID ou N° candidature' : c.label) + (on ? ' <span class="arrow">' + (state.sort.dir === 1 ? '▲' : '▼') + '</span>' : '') + '</button></th>';
-    }).join('') + '</tr>';
+    }).join('') + (cfCols ? '<th scope="col">Confirmer au candidat</th>' + (spec.service ? '<th scope="col">Confirmer à l’antenne</th>' : '') : '') + '</tr>';
     rows.innerHTML = list.map(function (r) {
       var dup = isDup(tab, r, groups);
       return '<tr data-id="' + r.id + '"' + (inConflict(tab, r) ? ' class="x-conflict"' : dup ? ' class="x-dup"' : '') + '><td class="x-sticky x-actions">' +
@@ -15223,8 +15371,9 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
             var isC = inConflict(tab, r);
             badge = '<button type="button" class="fr-badge fr-badge--warning fr-badge--sm x-badge-btn" data-act="' + (isC ? 'conflict' : 'dup') + '" data-id="' + r.id + '" title="' + (isC ? 'Créneau réservé au-delà de sa capacité : voir les réservations et choisir celle à annuler' : 'Doublon : voir les demandes et choisir laquelle supprimer') + '">Conflit</button>';
           }
-          return '<td>' + cellHtml(c, r[c.id]) + badge + '</td>';
-        }).join('') + '</tr>';
+          var rel = cardMode && norm(c.label) === 'date' ? relDays(r[c.id]) : '';
+          return '<td>' + cellHtml(c, r[c.id]) + rel + badge + '</td>';
+        }).join('') + (cfCols ? cfBtn(tab, r, 'person', groups) + (spec.service ? cfBtn(tab, r, 'service', groups) : '') : '') + '</tr>';
     }).join('');
     syncXsel();
     if (state.error) { stateEl.hidden = false; stateEl.innerHTML = '<strong>Source inaccessible</strong>' + esc(state.error); }
@@ -15244,7 +15393,8 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     var cfl = inConflict(tab, row), dupWhy = dup ? 'doublon à traiter d’abord' : (cfl ? 'conflit de créneau à traiter d’abord' : '');
     var email = personEmail(tab, row), miss = missingFields(tab, row, 'convocation');
     var why = dupWhy || (!validEmail(email) ? 'aucune adresse mail' : (miss.length ? 'à renseigner : ' + miss.join(', ') : ''));
-    if (!spec.service) out += btn('person', ICON_MAIL, 'Envoyer la convocation au ' + spec.personWord, !why, why, isYes(val(tab, row, spec.sentPerson)));
+    if (usesCards(tab)) { /* boutons Candidat / Antenne dans leurs colonnes */ }
+    else if (!spec.service) out += btn('person', ICON_MAIL, 'Envoyer la convocation au ' + spec.personWord, !why, why, isYes(val(tab, row, spec.sentPerson)));
     else {
       var addrs = antenneAddrs(tab, row);
       var w2 = dupWhy || (miss.length ? 'à renseigner : ' + miss.join(', ') : (!state.ant ? 'table Antennes medicales introuvable' : (!addrs.length ? antWhy(tab, row) : '')));
@@ -15502,13 +15652,16 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
   }
   var xsel = {}, xselTab = null;
   function syncXsel() {
-    var n = Object.keys(xsel).length, total = state.view.length;
-    $('selbar').hidden = n === 0; $('sel-n').textContent = n + (n > 1 ? ' rendez-vous sélectionnés' : ' rendez-vous sélectionné');
-    var fp = state.filter === 'pending', fa = state.filter === 'absent';
+    var todo = usesCards(state.tab) && state.card[state.tab] === 'todo';
+    var n = Object.keys(xsel).length, total = todo ? state.todoView.length : state.view.length;
+    $('selbar').hidden = n === 0; $('sel-n').textContent = todo ? n + (n > 1 ? ' candidats sélectionnés' : ' candidat sélectionné') : n + (n > 1 ? ' rendez-vous sélectionnés' : ' rendez-vous sélectionné');
+    var cardsPast = usesCards(state.tab) && effFilter(state.tab) === 'card' && state.card[state.tab] === 'past';
+    var fp = state.filter === 'pending' || cardsPast, fa = state.filter === 'absent';
+    $('sel-link').hidden = !todo;
     $('sel-service').hidden = true;
-    $('sel-person').hidden = fp || fa;
-    $('sel-relance').hidden = !(fp && (state.tab === 'vemi' || state.tab === 'vmp'));
-    $('sel-reinvite').hidden = !fa;
+    $('sel-person').hidden = fp || fa || todo;
+    $('sel-relance').hidden = todo || !(fp && (state.tab === 'vemi' || state.tab === 'vmp'));
+    $('sel-reinvite').hidden = todo || !fa;
     var sp = SPECS[state.tab], w = sp ? sp.personWord : 'candidat', t = 'Confirmer les rendez-vous aux ' + w + 's' + (sp && sp.service ? ' et à l’antenne médicale' : '');
     $('sel-person').title = t; $('sel-person').textContent = t;
     $('sel-person').classList.toggle('ico-confirm-mail', !!(sp && sp.service)); $('sel-person').classList.toggle('ico-person-mail', !(sp && sp.service));
@@ -15527,7 +15680,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
   });
   $('thead').addEventListener('change', function (e) {
     if (e.target.id !== 'x-sel-all') return;
-    xsel = {}; if (e.target.checked) state.view.forEach(function (r) { xsel[r.id] = true; });
+    xsel = {}; if (e.target.checked) (state.todoView.length ? state.todoView : state.view).forEach(function (r) { xsel[r.id] = true; });
     Array.prototype.forEach.call($('rows').querySelectorAll('[data-xsel]'), function (cb) { cb.checked = !!xsel[cb.getAttribute('data-xsel')]; });
     syncXsel();
   });
@@ -15878,6 +16031,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     else if (act === 'delete-confirm') deleteRow(id);
     else if (act === 'reinvite') reinviteOne(state.tab, id);
     else if (act === 'both') confirmBoth(state.tab, id);
+    else if (act === 'link') sendLink(state.tab, id);
     else send(state.tab, act === 'service' ? 'service' : 'convocation', id);
   });
   $('rows').addEventListener('keydown', function (e) {
@@ -17402,6 +17556,11 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
       var h = $('list-h1'); h.className = fam.length < 2 ? 'fr-h3' : 'fr-sr-only'; h.style.marginBottom = fam.length < 2 ? '1rem' : '';
       showTab(want); return skipLoad && state.data.vmp ? Promise.resolve() : load();
     },
+    panelItems: function () {
+      if (!usesCards(state.tab)) return null;
+      function tg(v) { return function () { state.filter = state.filter === v ? 'action' : v; $('flt-action').value = state.filter; renderList(); }; }
+      return [{ l: 'Doublons', run: tg('dup'), on: function () { return state.filter === 'dup'; } }, { l: 'Conflits de créneau', run: tg('conflict'), on: function () { return state.filter === 'conflict'; } }];
+    },
     openAdmin: function () { showTab('admin'); },
     closeAdmin: function () { showTab(state.tab || 'vmp'); },
     sharedMail: sharedMail,
@@ -17597,7 +17756,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
       });
       return out;
     },
-    'x-q': function () { return [{ l: 'Action attendue', run: sel('x-flt-action', 'action'), on: selOn('x-flt-action', 'action') }, { l: 'Doublons', run: sel('x-flt-action', 'dup'), on: selOn('x-flt-action', 'dup') }, { l: 'Conflits de créneau', run: sel('x-flt-action', 'conflict'), on: selOn('x-flt-action', 'conflict') }, { l: 'Toutes les réservations', run: sel('x-flt-action', 'all'), on: selOn('x-flt-action', 'all') }]; },
+    'x-q': function () { var pi = window.RSV && window.RSV.panelItems && window.RSV.panelItems(); if (pi) return pi.map(function (x) { return { l: x.l, keep: true, run: x.run, on: x.on }; }); return [{ l: 'Action attendue', run: sel('x-flt-action', 'action'), on: selOn('x-flt-action', 'action') }, { l: 'Doublons', run: sel('x-flt-action', 'dup'), on: selOn('x-flt-action', 'dup') }, { l: 'Conflits de créneau', run: sel('x-flt-action', 'conflict'), on: selOn('x-flt-action', 'conflict') }, { l: 'Toutes les réservations', run: sel('x-flt-action', 'all'), on: selOn('x-flt-action', 'all') }]; },
     'r-v-ren-q': function () { return cumStates('r-v-ren-fst-panel'); },
     'r-v-ave-q': function () {
       var out = cumStates('r-v-ave-fst-panel'), tid = 'r-v-ave-fty-panel';

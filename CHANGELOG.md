@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 3.1.0
+- Réservations VEMI et Tests psy : la liste « Afficher » est remplacée par des cartes avec compteurs : « VEMI (ou Tests psychométriques) à réaliser », « RDV à confirmer », « RDV confirmés à venir », « RDV échus sans résultat » et « Créneaux » (ouvre la gestion des créneaux). Les doublons et conflits de créneau restent filtrables depuis la barre de recherche.
+- « À réaliser » : candidats sans réservation, avec le bouton « Envoyer le lien » (individuel ou en lot) qui prépare le message et enregistre la date d'envoi dans une colonne créée automatiquement (« Lien VEMI envoyé le » / « Lien tests psy envoyé le »).
+- Confirmations : un bouton « Candidat » et un bouton « Antenne » par ligne, qui passent au vert une fois le message préparé. Dates relatives (« demain », « il y a 12 j »).
+- Contrat de renouvellement : la date de fin était vide quand la colonne « Date de fin nouveau contrat » manquait ou n'était pas renseignée ; elle est maintenant calculée (début + 1 an - 1 jour).
+
 ## 3.0.9
 - Contrats et avenants des réservistes : la variable `{{N_CHRONO}}` est maintenant remplacée. Elle prend le numéro saisi au passage à la signature : N° ESR pour un renouvellement, N° avenant pour un avenant (dans la demande, sinon dans la fiche du réserviste). Dans les autres documents de la page Réservistes (PPE…), `{{N_CHRONO}}` reprend le N° ESR de la fiche. Auparavant elle restait affichée telle quelle.
 
