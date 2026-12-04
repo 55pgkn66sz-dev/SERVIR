@@ -3393,7 +3393,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
         <button type="button" class="btn secondary btn-ghost btn-iconly ico-refresh" id="btn-agorh" title="Intégrer les réponses au formulaire d’affectation (candidatures Agorh@)">Réponses Agorh@</button>
         <button type="button" class="btn secondary btn-ghost btn-iconly ico-edit" id="btn-bulk" title="Mise à jour en bloc">Mise à jour en bloc</button>
         <button type="button" class="btn secondary btn-ghost btn-iconly ico-download" id="btn-export" title="Exporter les candidats">Exporter les candidats</button>
-        <button type="button" class="btn secondary btn-ghost btn-iconly ico-key" id="btn-access" title="Demandes BPRO">Demandes BPRO</button>
+        <button type="button" class="btn secondary btn-ghost btn-iconly ico-key" id="btn-access" title="Demandes BPRO" style="display:none">Demandes BPRO</button>
         <button type="button" class="btn sm ico-plus" id="btn-create" title="Créer une candidature">Créer une candidature</button>
       </div>
     </div>
@@ -4361,7 +4361,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
 </div>
 
 <footer class="widget-footer" role="contentinfo">
-  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.2.4</span></p>
+  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.2.5</span></p>
   <div class="widget-footer__links">
   <button type="button" id="footer-access" class="fr-link fr-icon-user-add-line fr-link--icon-left" aria-haspopup="dialog" title="Demander l'accès à SERVIR">Demander l'accès</button>
   <button type="button" id="footer-contact" class="fr-link fr-icon-mail-line fr-link--icon-left" aria-haspopup="dialog" title="Contacter l'équipe projet">Contacter l'équipe projet</button>
@@ -17921,7 +17921,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
           preview: function (sj, bd) { return { subject: fillVars(sj, pv), text: fillVars(bd, pv) }; } });
       }
       var ex = { VISITE: 'Visite d’expertise médicale initiale (VEMI)', NOMBRE: '2', ANTENNES: 'Antenne médicale de Lyon, Antenne médicale de Grenoble', DETAIL: 'Antenne médicale de Lyon :\n- MARTIN Camille (NID 1042871) : 15/10/2026 à 14:30\n\nAntenne médicale de Grenoble :\n- DUBOIS Léa (NID 1043544) : 20/10/2026 à 09:15', SESSION: '08/10/2026 à 10h00' };
-      extra('rsv:x:bpro', 'Demandes d’accès', lab('bproName', 'Demande d’accès aux tests psychométriques'), 'Préparée depuis la page Candidats (bouton « Demandes BPRO ») ; le tableur des candidats est joint.', 'bproSubject', 'bproBody', [], 'bproTo', 'bproCc', ex);
+      extra('rsv:x:bpro', 'Demandes d’accès', lab('bproName', 'Demande d’accès aux tests psychométriques'), 'Préparée depuis la page Candidats (colonne « Accès BPRO demandé ? ») ; le tableur des candidats est joint.', 'bproSubject', 'bproBody', [], 'bproTo', 'bproCc', ex);
       extra('rsv:x:bio', 'Demandes d’accès', lab('bioName', 'Demande d’accès au centre de tests (Biodata)'), 'Préparée depuis Tests psy · Documents ; le fichier Biodata complété est joint. {{SESSION}} : date et heure de la session.', 'bioSubject', 'bioBody', ['SESSION'], 'bioTo', null, ex);
       extra('rsv:x:group', 'Réservations · antenne médicale', 'Confirmation groupée aux antennes médicales', 'Un seul message à toutes les antennes concernées, avec le tableau et un zip de fiches par antenne. {{DETAIL}} : rendez-vous détaillés par antenne.', 'groupSubject', 'groupBody', ['VISITE', 'NOMBRE', 'ANTENNES', 'DETAIL'], null, null, ex);
       extra('rsv:x:relance', 'Réservations · antenne médicale', 'Relance des antennes médicales (résultats attendus)', 'Préparée depuis l’affichage « Résultats attendus » ; le tableau des rendez-vous est joint. {{DETAIL}} : rendez-vous détaillés par antenne.', 'relSubject', 'relBody', ['VISITE', 'NOMBRE', 'ANTENNES', 'DETAIL'], null, null, ex);
