@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 3.2.4
+- Date de fin des contrats : elle n'est plus calculée, elle se saisit. Au passage à la signature d'un renouvellement, un champ obligatoire « Date de fin du contrat » s'ajoute au N° chrono et à la date du contrat (contrôle : postérieure au début). Elle est enregistrée dans la demande ou, à défaut, dans « Exp. contrat » de la fiche, et alimente `{{DATE_FIN}}`.
+- Génération d'un PPE : la date de fin devient un champ à saisir (obligatoire, postérieure au début) au lieu de « début + 1 an - 1 jour ».
 ## 3.2.3
 - Réservations (VEMI, Tests psy, VMP) : les filtres prévus dans la barre de recherche sont ajoutés : par PMG (VEMI et Tests psy), par affectation, par antenne médicale (VEMI, VMP) et par dates de rendez-vous (du… au…), en plus de Doublons et Conflits de créneau. Ils s'appliquent aussi à la liste « à réaliser ». « Réinitialiser les filtres » les efface.
 

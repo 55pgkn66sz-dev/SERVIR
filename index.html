@@ -4361,7 +4361,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
 </div>
 
 <footer class="widget-footer" role="contentinfo">
-  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.2.3</span></p>
+  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.2.4</span></p>
   <div class="widget-footer__links">
   <button type="button" id="footer-access" class="fr-link fr-icon-user-add-line fr-link--icon-left" aria-haspopup="dialog" title="Demander l'accès à SERVIR">Demander l'accès</button>
   <button type="button" id="footer-contact" class="fr-link fr-icon-mail-line fr-link--icon-left" aria-haspopup="dialog" title="Contacter l'équipe projet">Contacter l'équipe projet</button>
@@ -11352,9 +11352,9 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
   function ppeBtnHtml() { return '<span class="detail-actions"><button type="button" class="icon-btn" data-ppe="ask" title="Générer un plan prévisionnel d’emploi (PPE)" aria-label="Générer un plan prévisionnel d’emploi (PPE)"' + (state.ppe && state.ppe.busy ? ' disabled' : '') + '>' + ICON_PPE + '</button></span>'; }
   function ppeBoxHtml() {
     var P = state.ppe, s = isoToSec(P.start);
-    return '<div class="ask" role="group" aria-label="Plan prévisionnel d’emploi"><p class="hint">Plan prévisionnel d’emploi : choisissez la date de début ; la fin est fixée à un an plus tard, moins un jour.</p>' +
+    return '<div class="ask" role="group" aria-label="Plan prévisionnel d’emploi"><p class="hint">Plan prévisionnel d’emploi : choisissez les dates de début et de fin du contrat.</p>' +
       '<div class="pjask-row"><label for="r-ppe-start">Date de début<span class="req" aria-hidden="true">*</span></label><input id="r-ppe-start" class="input" type="date" value="' + esc(P.start) + '"></div>' +
-      '<p class="hint">Fin : <strong id="r-ppe-end">' + (s != null ? fmtDate(ppeEndSec(s)) : '—') + '</strong></p>' +
+      '<div class="pjask-row"><label for="r-ppe-end">Date de fin<span class="req" aria-hidden="true">*</span></label><input id="r-ppe-end" class="input" type="date" value="' + esc(P.end || '') + '"></div>' +
       '<div class="pjask-row"><span class="ppe-sig-l" id="r-ppe-sig-l">Signature de l’autorité d’emploi (facultatif)</span>' +
       (P.sig ? '<div class="ppe-sig"><img alt="Signature jointe" src="' + esc(P.sig.url) + '"><span class="ppe-sig-n">' + esc(P.sig.name) + '</span>' +
         '<button type="button" class="btn secondary sm" data-ppe="sigdel" title="Retirer la signature" aria-label="Retirer la signature"' + (P.busy ? ' disabled' : '') + '><span class="fr-icon-delete-line" aria-hidden="true"></span></button></div>'
@@ -11386,7 +11386,9 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
   function genPpe() {
     var P = state.ppe, item = state.view[state.modal.index], c = cfg(); if (!P || P.busy || !item) return;
     var s = isoToSec(P.start); if (s == null) { P.error = 'Indiquez la date de début.'; renderModal(); return; }
-    var e = ppeEndSec(s), label = 'PPE du ' + fmtDate(s) + ' au ' + fmtDate(e);
+    var e = isoToSec(P.end); if (e == null) { P.error = 'Indiquez la date de fin.'; renderModal(); return; }
+    if (e <= s) { P.error = 'La date de fin doit être postérieure à la date de début.'; renderModal(); return; }
+    var label = 'PPE du ' + fmtDate(s) + ' au ' + fmtDate(e);
     P.busy = true; P.error = null; renderModal();
     buildPdfFromHtml((window.__applyBloc ? window.__applyBloc('res:ppe:doc', fillTemplate(c.ppeTpl || DEFAULT_PPE, item, c, { DATE_DEBUT: fmtDate(s), DATE_FIN: fmtDate(e), SIGNATURE_AUTORITE_IMG: P.sig ? P.sig.url : '' })) : fillTemplate(c.ppeTpl || DEFAULT_PPE, item, c, { DATE_DEBUT: fmtDate(s), DATE_FIN: fmtDate(e), SIGNATURE_AUTORITE_IMG: P.sig ? P.sig.url : '' }))).then(function (ab) {
       var name = 'PPE_' + safeFileName(item.id || 'reserviste') + '_' + secToIso(s) + '.pdf', blob = new Blob([ab], { type: 'application/pdf' });
@@ -11862,7 +11864,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     var pp = e.target.closest('[data-ppe]');
     if (pp) {
       var pa = pp.getAttribute('data-ppe');
-      if (pa === 'ask') { state.ppe = { start: secToIso(todaySec()), busy: false, error: null }; if (CONTRACT_BAR) state.modal.tab = 'mil'; renderModal(); }
+      if (pa === 'ask') { state.ppe = { start: secToIso(todaySec()), end: '', busy: false, error: null }; if (CONTRACT_BAR) state.modal.tab = 'mil'; renderModal(); }
       else if (pa === 'cancel') { state.ppe = null; renderModal(); }
       else if (pa === 'gen') genPpe();
       else if (pa === 'sigdel') { if (state.ppe) { state.ppe.sig = null; renderModal(); } }
@@ -11895,9 +11897,9 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
   panels.addEventListener('input', function (e) {
     if (e.target.id === 'r-ppe-start' && state.ppe) {
       state.ppe.start = e.target.value; state.ppe.error = null;
-      var s = isoToSec(e.target.value); $('ppe-end').textContent = s != null ? fmtDate(ppeEndSec(s)) : '—';
       return;
     }
+    if (e.target.id === 'r-ppe-end' && state.ppe) { state.ppe.end = e.target.value; state.ppe.error = null; return; }
     var idx = e.target.getAttribute && e.target.getAttribute('data-pjidx');
     if (idx == null || !state.docs.ask) return;
     var it = state.docs.ask.items[+idx]; if (it) { it.name = e.target.value; it.error = ''; }
@@ -12356,8 +12358,8 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
       var al = { DATE_DEBUT: 'Date de début nouveau contrat', DATE_FIN: 'Date de fin nouveau contrat', DATE_EFFET: 'Date effet', JUSQUAU: 'Suspension jusqu\'au', TYPE_DEMANDE: 'Type', AFFECTATION_DEMANDEE: 'Affectation demandée', CRT_SOUHAITEE: 'CRT souhaitée' };
       Object.keys(al).forEach(function (k) { var col = findCol(R.table, al[k]); out[k] = col ? val(col) : (out[k] || ''); });
       if (!out.TYPE_DEMANDE && K.id === 'ren') out.TYPE_DEMANDE = 'Renouvellement';
-      // Date de fin du contrat absente (colonne manquante ou vide) : un an après le début, moins un jour (règle du PPE).
-      if (!String(out.DATE_FIN || '').trim() && K.id === 'ren') { var dcol = findCol(R.table, al.DATE_DEBUT), dsec = dcol ? row[dcol.id] : null; if (typeof dsec === 'number') out.DATE_FIN = fmtDate(ppeEndSec(dsec)); }
+      // Date de fin du contrat : saisie au passage à la signature (colonne de la demande, sinon « Exp. contrat » de la fiche du réserviste) ; jamais calculée.
+      if (!String(out.DATE_FIN || '').trim() && K.id === 'ren') { var xc = findCol(cfg().table, 'Exp. contrat'), xv = xc && R.item && R.item.raw ? R.item.raw[xc.id] : null; if (typeof xv === 'number') out.DATE_FIN = fmtDate(xv); }
       // N° chrono du contrat (renouvellement : N° ESR) ou de l'avenant (N° avenant), saisi au passage à la signature : dans la demande, sinon dans la fiche du réserviste.
       var nvNames = K.id === 'ren' ? ['N_ESR', 'N° ESR'] : ['N_avenant', 'N° avenant'], nv = '', ni, nc;
       for (ni = 0; ni < nvNames.length && !nv; ni++) { nc = findCol(R.table, nvNames[ni]); if (nc) nv = val(nc); }
@@ -12433,7 +12435,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
       }
       if (K.id === 'ren') {
         var dc = findCol(R.table, 'Date de début nouveau contrat'), fc = findCol(R.table, 'Date de fin nouveau contrat');
-        var ds = dc && typeof row[dc.id] === 'number' ? row[dc.id] : null, de = fc && typeof row[fc.id] === 'number' ? row[fc.id] : (ds != null ? ppeEndSec(ds) : null);
+        var ds = dc && typeof row[dc.id] === 'number' ? row[dc.id] : null, de = fc && typeof row[fc.id] === 'number' ? row[fc.id] : null;
         if (ds != null) set('Date de début contrat', secToIso(ds));
         if (de != null) set('Exp. contrat', secToIso(de));
         set('Date contrat', secToIso(todaySec()));
@@ -12618,20 +12620,23 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     function sigNeeded(R) {
       if (!R || !R.editRow || !isSig1(R.etat, R) || isSig1(stateOf(R.editRow, R), R)) return null;
       var ren = K.id === 'ren', num = sigCol(R, ren ? ['N_ESR', 'N° ESR'] : ['N_avenant', 'N° avenant']), dat = sigCol(R, ren ? ['Date_contrat', 'Date contrat'] : ['Date_avenant', 'Date avenant']);
-      if (!num && !dat) return null;
+      var fin = ren ? sigCol(R, ['Date de fin nouveau contrat', 'Date de fin contrat', 'Exp. contrat']) : null;
+      if (!num && !dat && !fin) return null;
       if (!R.sig) R.sig = {
         num: num && num.where === 'rq' && R.editRow[num.col.id] != null ? String(R.editRow[num.col.id]) : '',
         date: dat && dat.where === 'rq' && typeof R.editRow[dat.col.id] === 'number' ? editInitial(dat.col, R.editRow[dat.col.id]) : secToIso(todaySec()),
+        fin: fin && fin.where === 'rq' && typeof R.editRow[fin.col.id] === 'number' ? editInitial(fin.col, R.editRow[fin.col.id]) : (fin && fin.where === 'res' && R.item && R.item.raw && typeof R.item.raw[fin.col.id] === 'number' ? editInitial(fin.col, R.item.raw[fin.col.id]) : ''),
         emp: ''
       };
       var emp = ren ? sigCol(R, ['N° chrono employeur', 'N_CHRONO_EMPLOYEUR']) : null;
-      return { num: num, dat: dat, emp: emp && emp.where === 'res' ? emp : null, labelNum: 'N° chrono', labelDat: ren ? 'Date du contrat' : 'Date de l’avenant' };
+      return { num: num, dat: dat, fin: fin, labelFin: 'Date de fin du contrat', emp: emp && emp.where === 'res' ? emp : null, labelNum: 'N° chrono', labelDat: ren ? 'Date du contrat' : 'Date de l’avenant' };
     }
     function sigHtml(R) {
       var g = sigNeeded(R); if (!g) return '';
-      return '<section class="cf-section"><h3>Passage à la signature</h3><p class="hint">Ces deux informations sont obligatoires pour passer la demande à la signature du réserviste : elles figureront sur le contrat.</p><div class="cf-grid">' +
+      return '<section class="cf-section"><h3>Passage à la signature</h3><p class="hint">Ces informations sont obligatoires pour passer la demande à la signature du réserviste : elles figureront sur le contrat.</p><div class="cf-grid">' +
         (g.num ? '<div class="cf-field"><label for="r-' + K.id + '-sig-num">' + g.labelNum + '<span class="req" aria-hidden="true">*</span></label><input class="input" type="text" id="r-' + K.id + '-sig-num" data-rsig="num" value="' + esc(R.sig.num) + '" autocomplete="off" required></div>' : '') +
         (g.dat ? '<div class="cf-field"><label for="r-' + K.id + '-sig-date">' + g.labelDat + '<span class="req" aria-hidden="true">*</span></label><input class="input" type="date" id="r-' + K.id + '-sig-date" data-rsig="date" value="' + esc(R.sig.date) + '" required></div>' : '') +
+        (g.fin ? '<div class="cf-field"><label for="r-' + K.id + '-sig-fin">' + g.labelFin + '<span class="req" aria-hidden="true">*</span></label><input class="input" type="date" id="r-' + K.id + '-sig-fin" data-rsig="fin" value="' + esc(R.sig.fin) + '" required></div>' : '') +
         (g.emp ? '<div class="cf-field"><label for="r-' + K.id + '-sig-emp">N° chrono employeur <span class="hint">(facultatif)</span></label><input class="input" type="text" id="r-' + K.id + '-sig-emp" data-rsig="emp" value="' + esc(R.sig.emp) + '" autocomplete="off"></div>' : '') + '</div>' + (g.emp ? '<p class="hint">Le N° chrono employeur est nécessaire pour éditer la lettre d’information employeur, à la contre-signature.</p>' : '') + '</section>';
     }
     function sigFields(R) {
@@ -12643,6 +12648,10 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
       }
       if (g.num) put(g.num, g.labelNum, R.sig.num);
       if (!out.error && g.dat) put(g.dat, g.labelDat, R.sig.date);
+      if (!out.error && g.fin) {
+        put(g.fin, g.labelFin, R.sig.fin);
+        if (!out.error && /^\d{4}-\d{2}-\d{2}$/.test(String(R.sig.fin || ''))) { var dcx = findCol(R.table, 'Date de début nouveau contrat'), dsx = dcx && R.editRow && typeof R.editRow[dcx.id] === 'number' ? R.editRow[dcx.id] : null, fsx = isoToSec(R.sig.fin); if (dsx != null && fsx != null && fsx <= dsx) out.error = g.labelFin + ' : doit être postérieure au début du contrat (' + fmtDate(dsx) + ').'; }
+      }
       if (!out.error && g.emp && String(R.sig.emp || '').trim()) { var pe = parseEdit(g.emp.col, String(R.sig.emp).trim()); if (pe.error) out.error = 'N° chrono employeur : ' + pe.error; else out.res[g.emp.col.id] = pe.value; }
       var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(R.sig.date || ''));
       if (!out.error && g.num && g.dat && m) out.msg = (K.id === 'ren' ? 'Le contrat' : 'L’avenant') + ' a été généré sous le n° ' + String(R.sig.num).trim() + chronoRef() + ' en date du ' + m[3] + '/' + m[2] + '/' + m[1] + '.';
