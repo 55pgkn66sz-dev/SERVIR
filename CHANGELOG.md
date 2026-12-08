@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 3.3.4
+- Lien de réservation (VEMI, tests psy) : après l'envoi, la pastille de la page Candidats et la ligne de la liste « à réaliser » passent à « Lien envoyé » même quand la colonne « Lien … envoyé le » ne peut pas être créée dans la table des candidats (droits Grist insuffisants) : la date est alors mémorisée dans les réglages du widget. Si rien ne peut être enregistré, un message d'erreur s'affiche (y compris sur la page Candidats) au lieu de rester silencieux.
+
 ## 3.3.3
 - Page « Gérer les PMG » : elle regroupe maintenant tous les réglages d'affichage de l'Instruction : PMG, activation du menu et nouveau bloc « Modules de la page Instruction » (calques Incorporation et eTuteur, onglets Cérémonie, Ressources, Documents, réservations de véhicules et de matériel, gestion des repos). Les cases s'enregistrent immédiatement. La section « Fonctionnalités » du back office est supprimée.
 

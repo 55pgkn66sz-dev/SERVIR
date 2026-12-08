@@ -4363,7 +4363,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
 </div>
 
 <footer class="widget-footer" role="contentinfo">
-  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.3.3</span></p>
+  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.3.4</span></p>
   <div class="widget-footer__links">
   <button type="button" id="footer-access" class="fr-link fr-icon-user-add-line fr-link--icon-left" aria-haspopup="dialog" title="Demander l'accès à SERVIR">Demander l'accès</button>
   <button type="button" id="footer-contact" class="fr-link fr-icon-mail-line fr-link--icon-left" aria-haspopup="dialog" title="Contacter l'équipe projet">Contacter l'équipe projet</button>
@@ -5262,7 +5262,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
       if (rv.k === 'pending') return { st: 'warn', txt: 'Résultat attendu', sub: d2, go: 'past', label: 'Saisir le résultat' };
       if (rv.k === 'late') return { st: 'late', txt: 'Résultat en retard', sub: d2, go: 'past', label: 'Saisir le résultat' };
     }
-    var lv = lc ? r.raw[lc.id] : null;
+    var lv = window.RSV && window.RSV.linkDate ? window.RSV.linkDate(tab, r.raw) : (lc ? r.raw[lc.id] : null);
     if (typeof lv === 'number') return { st: 'sent', txt: 'Lien envoyé', sub: shortDay(lv), link: true, label: 'Relancer le lien de réservation' };
     return { st: 'todo', txt: 'Lien non envoyé', sub: '', link: true, label: 'Envoyer le lien de réservation' };
   }
@@ -5347,7 +5347,9 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     if (a === 'go') { var tab = b.getAttribute('data-dtab'); window.__showPage('rsv-' + tab); setTimeout(function () { var k = document.querySelector('#x-cards [data-card="' + b.getAttribute('data-dcard') + '"]'); if (k) k.click(); }, 600); return; }
     if (a === 'link') {
       var res = window.RSV && window.RSV.sendLink ? window.RSV.sendLink(b.getAttribute('data-dtab'), Number(b.getAttribute('data-did'))) : { ok: false, msg: 'Module Réservations indisponible.' };
-      dMsg = { type: res.ok ? 'success' : 'error', text: res.msg }; renderD(); return;
+      dMsg = { type: res.ok ? 'success' : 'error', text: res.msg }; renderD();
+      if (res.done) res.done.then(function (r) { if (r && r.ok === false) { dMsg = { type: 'error', text: r.msg }; } renderD(); });
+      return;
     }
     if (a === 'bpro') { dMsg = null; openAccessFor(b.getAttribute('data-dkind'), [Number(b.getAttribute('data-did'))]); }
   });
@@ -15550,7 +15552,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     var g = function (p, l) { var c = findCol(C.cols, l); return c ? String(textOf(c, p[c.id]) || '').trim() : ''; };
     var list = todoRows(tab).filter(function (p) { return rfOkCand(tab, p) && todoSearch(p, terms); });
     list.sort(function (a, b) {
-      var sa = lc && typeof a[lc.id] === 'number' ? 1 : 0, sb = lc && typeof b[lc.id] === 'number' ? 1 : 0; if (sa !== sb) return sa - sb;
+      var sa = linkDate(tab, a) != null ? 1 : 0, sb = linkDate(tab, b) != null ? 1 : 0; if (sa !== sb) return sa - sb;
       return (g(a, 'NOM') + g(a, 'Prénom')).localeCompare(g(b, 'NOM') + g(b, 'Prénom'));
     });
     state.todoView = list; state.view = [];
@@ -15560,7 +15562,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     var lbl = tab === 'vemi' ? 'VEMI' : 'tests psychométriques';
     thead.innerHTML = '<tr><th scope="col" class="x-sticky"><input type="checkbox" class="x-selcb" id="x-sel-all" aria-label="Sélectionner tous les candidats affichés"></th><th scope="col">Candidat</th><th scope="col">PMG souhaitée</th><th scope="col">Affectation</th><th scope="col">Email</th><th scope="col">Lien envoyé le</th></tr>';
     rows.innerHTML = list.map(function (p) {
-      var nm = [g(p, 'NOM'), g(p, 'Prénom')].filter(Boolean).join(' ') || '—', em = g(p, 'Email'), when = lc && typeof p[lc.id] === 'number' ? p[lc.id] : null, ok = validEmail(em);
+      var nm = [g(p, 'NOM'), g(p, 'Prénom')].filter(Boolean).join(' ') || '—', em = g(p, 'Email'), when = linkDate(tab, p), ok = validEmail(em);
       var nid = g(p, 'N° candidature') || g(p, 'NID');
       var cell = when != null
         ? '<span class="x-lnk-ok">✓ ' + esc(fmtDate(when)) + '</span> <button type="button" class="btn sm secondary btn-ghost" data-act="link" data-id="' + p.id + '" title="Renvoyer le lien de réservation">Renvoyer</button>'
@@ -15571,6 +15573,16 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     syncXsel();
     if (!list.length) { stateEl.hidden = false; stateEl.innerHTML = '<strong>Tout est à jour</strong>Aucun candidat ne reste à inscrire aux ' + lbl + '.'; } else stateEl.hidden = true;
   }
+  // Date d'envoi du lien : colonne « Lien … envoyé le » de la table des candidats ; à défaut (colonne impossible à créer, droits Grist insuffisants), mémorisée dans les réglages du widget.
+  function linkDate(tab, row) {
+    if (!row) return null; var c = linkCol(tab); if (c && typeof row[c.id] === 'number') return row[c.id];
+    var o = window.__getOpts ? window.__getOpts() || {} : {}, m = o.rsvLinks && o.rsvLinks[tab], v = m && m[row.id]; return typeof v === 'number' ? v : null;
+  }
+  function saveLinkOpts(tab, ids, v) {
+    var o = JSON.parse(JSON.stringify(window.__getOpts ? window.__getOpts() || {} : {})); o.rsvLinks = o.rsvLinks || {}; o.rsvLinks[tab] = o.rsvLinks[tab] || {};
+    ids.forEach(function (id) { o.rsvLinks[tab][id] = v; });
+    return Promise.resolve(window.grist && window.grist.setOptions ? window.grist.setOptions(o) : null).then(function () { if (window.__pushOpts) window.__pushOpts(o); });
+  }
   function ensureLinkCol(tab) {
     var c = linkCol(tab); if (c) return Promise.resolve(c);
     if (!(window.grist && window.grist.docApi && state.cand)) return Promise.resolve(null);
@@ -15578,11 +15590,19 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     return Promise.resolve(window.grist.docApi.applyUserActions([['AddColumn', state.cand.table, makeId(lab) || 'Lien_envoye', { type: 'Date', label: lab, isFormula: false }]])).then(load).then(function () { return linkCol(tab); }, function () { return null; });
   }
   function stampLinks(tab, ids) {
+    var n = new Date(), v = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 1000;
+    if (!ids.length) return Promise.resolve({ ok: true });
+    function refresh() { return Promise.resolve(load()).then(function () { if (window.PMG && window.PMG.refresh) return window.PMG.refresh(); }); }
     return ensureLinkCol(tab).then(function (c) {
-      if (!c || !ids.length) return;
-      var n = new Date(), v = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 1000, f = {}; f[c.id] = v;
-      return Promise.all(ids.map(function (id) { return api.updateFields(state.cand.table, id, f); })).then(load).then(function () { if (window.PMG && window.PMG.refresh) return window.PMG.refresh(); });
-    }).catch(function (e) { showMsg('error', 'Date d’envoi non enregistrée : ' + ((e && e.message) || e) + '.'); });
+      if (!c || c.formula) return null;
+      var f = {}; f[c.id] = v;
+      return Promise.all(ids.map(function (id) { return api.updateFields(state.cand.table, id, f); })).then(function () { return c; });
+    }).catch(function () { return null; }).then(function (c) {
+      if (c) return refresh().then(function () { return { ok: true }; });
+      return saveLinkOpts(tab, ids, v).then(refresh).then(function () { return { ok: true, fallback: true }; }, function (e) {
+        var m = 'Date d’envoi non enregistrée : ' + ((e && e.message) || e) + '. Vérifiez les droits de modification (ou créez la colonne « ' + LINK_LABEL[tab] + ' », de type Date, dans la table des candidats).'; showMsg('error', m); return { ok: false, msg: m };
+      });
+    });
   }
   function sendLink(tab, id) {
     var p = state.cand && state.cand.rows.filter(function (r) { return r.id === id; })[0]; if (!p) return { ok: false, msg: 'Candidat introuvable dans la table des réservations.' };
@@ -15590,8 +15610,8 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
     if (!res.ok) { showMsg('error', res.msg); return { ok: false, msg: res.msg }; }
     var okMsg = 'Lien de réservation préparé dans votre messagerie : vérifiez le message puis envoyez-le. La date d’envoi est enregistrée.';
     showMsg('success', okMsg);
-    stampLinks(tab, [id]);
-    return { ok: true, msg: okMsg };
+    var done = stampLinks(tab, [id]);
+    return { ok: true, msg: okMsg, done: done };
   }
   var lnkRun = null;
   function linkGroup() {
@@ -17871,6 +17891,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
       return out;
     },
     sendLink: function (tab, id) { return sendLink(tab, id); },
+    linkDate: function (tab, row) { return linkDate(tab, row); },
     panelItems: function () {
       if (!usesCards(state.tab)) return null;
       function tg(v) { return function () { state.filter = state.filter === v ? 'action' : v; $('flt-action').value = state.filter; renderList(); }; }
