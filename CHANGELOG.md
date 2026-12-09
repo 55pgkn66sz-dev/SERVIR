@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 3.3.5
+- Page Candidats : correction de l'affichage des noms longs (ex. « ABESSOLO-THEVENIN PAUL-ANTOINE ») : le nom passe à la ligne proprement, le soulignement suit chaque ligne et la pastille CIV/VCA reste à côté du nom au lieu de se retrouver en dessous.
+
 ## 3.3.4
 - Lien de réservation (VEMI, tests psy) : après l'envoi, la pastille de la page Candidats et la ligne de la liste « à réaliser » passent à « Lien envoyé » même quand la colonne « Lien … envoyé le » ne peut pas être créée dans la table des candidats (droits Grist insuffisants) : la date est alors mémorisée dans les réglages du widget. Si rien ne peut être enregistré, un message d'erreur s'affiche (y compris sur la page Candidats) au lieu de rester silencieux.
 

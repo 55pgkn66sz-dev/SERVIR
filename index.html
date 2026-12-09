@@ -2233,7 +2233,7 @@ window.__fillRows = function (tb, items, fn, onChunk) {
   .d-node.na { background: var(--bg-alt); border-color: var(--line); color: var(--muted); } .d-node.todo { background: var(--bg); }
   .d-bp { display: grid; gap: .35rem; align-content: start; font-size: .8125rem; } .d-b { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; } .d-b b { min-width: 4.2rem; }
   .d-b.done span { color: #18753c; } .d-b.na span { color: var(--muted); }
-  .d-name { font-weight: 700; } .d-nm { display: inline-flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin: 0; } .d-num { margin-left: 1.6rem; } .d-flags { display: flex; flex-wrap: wrap; gap: .3rem; margin: .3rem 0 0 1.6rem; }
+  .d-name { font-weight: 700; background-image: none !important; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; } .d-nm { display: flex; align-items: flex-start; gap: .4rem; margin: 0; } .d-nm input { flex: none; margin-top: .3rem; } .d-nt { min-width: 0; line-height: 1.5; } .d-num { margin-left: 1.6rem; } .d-flags { display: flex; flex-wrap: wrap; gap: .3rem; margin: .3rem 0 0 1.6rem; }
   @media (max-width: 1100px) { .d-row { grid-template-columns: 1fr; } .d-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   tbody tr.row-miss { --rt: var(--blue); } 
   tbody tr.row-dup { --rt: #d64d00; }
@@ -4363,7 +4363,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
 </div>
 
 <footer class="widget-footer" role="contentinfo">
-  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.3.4</span></p>
+  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.3.5</span></p>
   <div class="widget-footer__links">
   <button type="button" id="footer-access" class="fr-link fr-icon-user-add-line fr-link--icon-left" aria-haspopup="dialog" title="Demander l'accès à SERVIR">Demander l'accès</button>
   <button type="button" id="footer-contact" class="fr-link fr-icon-mail-line fr-link--icon-left" aria-haspopup="dialog" title="Contacter l'équipe projet">Contacter l'équipe projet</button>
@@ -5324,7 +5324,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
               return '<div class="d-b ' + b.s + '"><b>' + lab + '</b>' + (b.s === 'todo' ? '<button type="button" class="btn secondary sm" data-dact="bpro" data-dkind="' + k + '" data-did="' + r.raw.id + '" title="Demander l’accès BPRO (' + lab + ')">Demander</button>' : '<span>' + (b.s === 'done' ? '✓ ' : '– ') + esc(b.txt) + '</span>') + '</div>';
             }).join('');
             return '<div class="d-row"><div class="d-id"><label class="d-nm"><input type="checkbox" data-dsel="' + r.raw.id + '"' + (sel[r.raw.id] ? ' checked' : '') + ' aria-label="Sélectionner ' + esc(r.id ? formatName(r.id) : '') + '"> ' +
-              '<a href="#fiche" class="d-name" data-dact="fiche" data-di="' + o.i + '" aria-label="Ouvrir la fiche de ' + esc(r.id ? formatName(r.id) : '') + '">' + esc(r.id ? formatName(r.id) : '—') + '</a>' + (orig ? ' <span class="tag grey">' + esc(orig.toUpperCase()) + '</span>' : '') + '</label>' +
+              '<span class="d-nt"><a href="#fiche" class="d-name" data-dact="fiche" data-di="' + o.i + '" aria-label="Ouvrir la fiche de ' + esc(r.id ? formatName(r.id) : '') + '">' + esc(r.id ? formatName(r.id) : '—') + '</a>' + (orig ? ' <span class="tag grey">' + esc(orig.toUpperCase()) + '</span>' : '') + '</span></label>' +
               (num ? '<div class="hint d-num">N° candidature ' + esc(num) + '</div>' : '') + dFlags(r, c) + '</div>' +
               '<div class="d-steps" role="list">' + steps + '<div class="d-bp">' + bp + '</div></div></div>';
           }).join('') + '</section>';
