@@ -4363,7 +4363,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
 </div>
 
 <footer class="widget-footer" role="contentinfo">
-  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.3.5</span></p>
+  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.3.6</span></p>
   <div class="widget-footer__links">
   <button type="button" id="footer-access" class="fr-link fr-icon-user-add-line fr-link--icon-left" aria-haspopup="dialog" title="Demander l'accès à SERVIR">Demander l'accès</button>
   <button type="button" id="footer-contact" class="fr-link fr-icon-mail-line fr-link--icon-left" aria-haspopup="dialog" title="Contacter l'équipe projet">Contacter l'équipe projet</button>
@@ -22282,6 +22282,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     ['ddn', 'DDN', ['ddn', 'date de naissance'], 'Date'], ['img', 'Droit_image', ['droit image', 'droit_image', 'droit a l image', 'photos autorisees', 'photos'], 'Choice']];
   var STATUTS = ['Réserviste RGIF', 'Active', 'Réserviste hors RGIF'];
   function statutOf(s, nigend) { var n = norm(s); if (/hors/.test(n)) return 'Réserviste hors RGIF'; if (/reserv/.test(n)) return 'Réserviste RGIF'; if (/activ|actif/.test(n)) return 'Active'; return nigend ? 'Réserviste RGIF' : 'Active'; }
+  var GROUPES = ['CDT', 'AE', 'ARM', 'SECR', 'SAN', 'P1', 'P2', 'P3', 'P4', 'P5', 'Pôle IP', 'Pôle Secourisme', 'Renforts Mess'];
   var FONCTIONS = ['Commandant de PMG', 'Adjoint', 'Chef de peloton', 'Chef de groupe', 'Instructeur', 'Formateur', 'Secrétariat'];
   var C = { table: null, cols: {}, rows: [], loaded: false, error: '', demo: null };
   function api(actions) { return IN_GRIST ? window.grist.docApi.applyUserActions(actions) : Promise.resolve(demoApply(actions)); }
@@ -22684,14 +22685,16 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
         '<div class="cf-actions"><button type="button" class="btn secondary" data-fact="cancel">Annuler</button></div>';
       $('ins-cmodal-body').innerHTML = html; return;
     }
-    html += '<datalist id="ins-fonctions">' + FONCTIONS.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist><div class="ins-grid">' +
+    var known = C.rows.map(cad), pick = function (base, key, cur) { var l = [''].concat(base); known.forEach(function (c) { var v = String(c[key] || '').trim(); if (v && l.indexOf(v) === -1) l.push(v); }); if (cur && l.indexOf(cur) === -1) l.push(cur); return l; };
+    var fonctionOpts = pick(FONCTIONS, 'fonction', d.fonction || ''), grpOpts = pick(GROUPES, 'grp', d.grp || '');
+    html += '<div class="ins-grid">' +
       (res ? '' : field('statut', 'Statut', d.statut && d.statut !== 'Réserviste RGIF' ? d.statut : 'Active', { req: true, select: ['Active', 'Réserviste hors RGIF'], full: true })) +
       field('nigend', 'Nigend', d.nigend || '', { req: res }) + field('grade', 'Grade', d.grade || '') +
       field('nom', 'Nom', d.nom || '', { req: true }) + field('prenom', 'Prénom', d.prenom || '', { req: true }) +
       field('email', 'Courriel', d.email || '', { req: true, type: 'email', full: true, hint: 'Adresse du <strong>compte Grist</strong> du cadre : elle sert aux règles d’accès (attribut utilisateur lu par l’adresse).' }) +
       field('tel', 'Téléphone', d.tel || '') + field('aff', 'Affectation', d.aff || '') +
-      field('fonction', 'Fonction dans la PMG', d.fonction || '', { list: true }) + field('pmg', 'PMG', cur, { req: true, select: [''].concat(pmgs) }) +
-      field('grp', 'Groupe', d.grp || '', { hint: 'CDT, AE, ARM, SECR, SAN (peloton hors rang), P1, P2… , Pôle IP, Pôle Secourisme, Renforts Mess' }) + field('regime', 'Régime alimentaire', d.regime || '', { hint: 'Repris dans l’état rationnaire (vide : standard).' }) +
+      field('fonction', 'Fonction dans la PMG', d.fonction || '', { select: fonctionOpts }) + field('pmg', 'PMG', cur, { req: true, select: [''].concat(pmgs) }) +
+      field('grp', 'Groupe', d.grp || '', { select: grpOpts, hint: 'Peloton hors rang (CDT, AE, ARM, SECR, SAN), pelotons chiffrés, pôles ou renforts.' }) + field('regime', 'Régime alimentaire', d.regime || '', { hint: 'Repris dans l’état rationnaire (vide : standard).' }) +
       field('comm', 'Commentaire', d.comm || '', { full: true }) +
       '</div>' +
       '<div class="cf-actions"><button type="button" class="btn" data-fact="save">' + (edit ? 'Enregistrer' : 'Ajouter le cadre') + '</button>' + (res && !edit ? '<button type="button" class="btn secondary" data-fact="back">Retour à la recherche</button>' : '') + '<button type="button" class="btn secondary" data-fact="cancel">Annuler</button></div>';

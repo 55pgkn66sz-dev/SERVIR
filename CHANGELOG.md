@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 3.3.6
+- Instruction › Cadres, ajout ou modification d'un cadre : « Fonction dans la PMG » et « Groupe » deviennent des listes à choix (fonctions usuelles et groupes CDT, AE, ARM, SECR, SAN, P1 à P5, Pôle IP, Pôle Secourisme, Renforts Mess). Les valeurs déjà utilisées par les autres cadres, ou par le cadre modifié, y figurent aussi.
+
 ## 3.3.5
 - Page Candidats : correction de l'affichage des noms longs (ex. « ABESSOLO-THEVENIN PAUL-ANTOINE ») : le nom passe à la ligne proprement, le soulignement suit chaque ligne et la pastille CIV/VCA reste à côté du nom au lieu de se retrouver en dessous.
 
