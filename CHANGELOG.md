@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 3.4.0
+
+- Réglages d'instruction propres à chaque PMG, saisis dans « Gérer les PMG » (section « Réglages d'instruction de la PMG », avec choix de la PMG) : cérémonie (invités, âge, tenue), effets à commander, fiche d'évaluation (formations administratives), statistiques (attrition de référence), hébergement et repos, consommations, règlement par Wero.
+- Ces sections disparaissent du back office (Page Instruction). Une PMG sans réglage enregistré reprend les valeurs communes précédentes.
+
 ## 3.3.8
 - Instruction › Cadres : nouveau champ facultatif « Email professionnel (@gendarmerie.interieur.gouv.fr) » à l'ajout et à la modification d'un cadre. L'adresse doit se terminer par @gendarmerie.interieur.gouv.fr. Elle s'affiche dans la fiche du cadre (groupe Contact) et est reconnue à l'import d'un fichier de cadres. La colonne « Email professionnel » est créée automatiquement dans la table des cadres à la première saisie. Le « Courriel » reste l'adresse du compte Grist.
 
