@@ -4363,7 +4363,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
 </div>
 
 <footer class="widget-footer" role="contentinfo">
-  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.3.7</span></p>
+  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.3.8</span></p>
   <div class="widget-footer__links">
   <button type="button" id="footer-access" class="fr-link fr-icon-user-add-line fr-link--icon-left" aria-haspopup="dialog" title="Demander l'accès à SERVIR">Demander l'accès</button>
   <button type="button" id="footer-contact" class="fr-link fr-icon-mail-line fr-link--icon-left" aria-haspopup="dialog" title="Contacter l'équipe projet">Contacter l'équipe projet</button>
@@ -22273,7 +22273,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
   /* Cadres */
   var CT = 'Instruction_Cadres';
   var CC = [['nigend', 'Nigend', ['nigend'], 'Text'], ['grade', 'Grade', ['grade'], 'Text'], ['nom', 'NOM', ['nom'], 'Text'], ['prenom', 'Prenom', ['prenom'], 'Text'],
-    ['email', 'Email', ['email', 'mail', 'courriel', 'adresse email', 'adresse mail'], 'Text'], ['tel', 'Telephone', ['telephone', 'tel', 'numero de telephone'], 'Text'],
+    ['email', 'Email', ['email', 'mail', 'courriel', 'adresse email', 'adresse mail'], 'Text'], ['emailpro', 'Email_professionnel', ['email professionnel', 'email_professionnel', 'email pro', 'mail professionnel', 'courriel professionnel', 'adresse email professionnelle'], 'Text'], ['tel', 'Telephone', ['telephone', 'tel', 'numero de telephone'], 'Text'],
     ['aff', 'Affectation', ['affectation'], 'Text'], ['statut', 'Statut', ['statut'], 'Choice'], ['fonction', 'Fonction', ['fonction', 'role'], 'Text'],
     ['pmg', 'PMG', ['pmg'], 'Text'], ['comm', 'Commentaire', ['commentaire', 'commentaires', 'observations'], 'Text'],
     ['droits', 'Droits_repos', ['droits repos', 'droits_repos', 'droits a repos', 'droits'], 'Numeric'], ['photo', 'Photo', ['photo', 'portrait'], 'Attachments'], ['bat', 'Batiment', ['batiment', 'bat', 'bat.'], 'Text'], ['ch', 'Chambre', ['chambre', 'ch', 'ch.'], 'Text'],
@@ -22282,6 +22282,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     ['ddn', 'DDN', ['ddn', 'date de naissance'], 'Date'], ['img', 'Droit_image', ['droit image', 'droit_image', 'droit a l image', 'photos autorisees', 'photos'], 'Choice']];
   var STATUTS = ['Réserviste RGIF', 'Active', 'Réserviste hors RGIF'];
   function statutOf(s, nigend) { var n = norm(s); if (/hors/.test(n)) return 'Réserviste hors RGIF'; if (/reserv/.test(n)) return 'Réserviste RGIF'; if (/activ|actif/.test(n)) return 'Active'; return nigend ? 'Réserviste RGIF' : 'Active'; }
+  var PRO_DOM = 'gendarmerie.interieur.gouv.fr';
   var GROUPES_HR = [['CDT', 'Commandement (CDT)'], ['AE', 'Adjudant d’escadron (AE)'], ['ARM', 'Armurier (ARM)'], ['SECR', 'Secrétariat (SECR)'], ['SAN', 'Soutien sanitaire (SAN)']], GROUPES_FIN = ['Pôle IP', 'Pôle Secourisme', 'Renforts Mess'];
   var FONCTIONS = ['Chef', 'Adjoint', 'MIP', 'AMIP', 'PSE1', 'PSE2'];
   var C = { table: null, cols: {}, rows: [], loaded: false, error: '', demo: null };
@@ -22333,7 +22334,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
   }
   function v(r, k) { var id = C.cols[k]; var x = id ? r[id] : ''; return x == null ? '' : x; }
   function cad(r) {
-    return { id: r.id, nigend: String(v(r, 'nigend')).trim(), grade: String(v(r, 'grade')).trim(), nom: String(v(r, 'nom')).trim(), prenom: String(v(r, 'prenom')).trim(), email: String(v(r, 'email')).trim(),
+    return { id: r.id, nigend: String(v(r, 'nigend')).trim(), grade: String(v(r, 'grade')).trim(), nom: String(v(r, 'nom')).trim(), prenom: String(v(r, 'prenom')).trim(), email: String(v(r, 'email')).trim(), emailpro: String(v(r, 'emailpro')).trim(),
       tel: String(v(r, 'tel')).trim(), aff: String(v(r, 'aff')).trim(), statut: statutOf(v(r, 'statut'), String(v(r, 'nigend')).trim()), fonction: String(v(r, 'fonction')).trim(),
       pmg: String(v(r, 'pmg')).trim(), photo: (function (x) { return Array.isArray(x) ? Number(x[x[0] === 'L' ? 1 : 0]) || 0 : 0; })(v(r, 'photo')), droits: v(r, 'droits') === '' ? null : Number(v(r, 'droits')), bat: String(v(r, 'bat')).trim(), ch: String(v(r, 'ch')).trim(), grp: String(v(r, 'grp')).trim(), regime: String(v(r, 'regime')).trim(), comm: String(v(r, 'comm')).trim(),
       debdet: Number(v(r, 'debdet')) || 0, findet: Number(v(r, 'findet')) || 0, ddn: Number(v(r, 'ddn')) || 0, img: String(v(r, 'img')).trim() };
@@ -22471,7 +22472,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
       grpx(c, 'cad', 'Affectation et fonction', [row('Nigend', c.nigend), row('Statut', c.statut), row('Affectation', c.aff), row('Fonction', c.fonction), row('Groupe', c.grp)]) +
       grpx(c, 'cad', 'Détachement', [row('Début', c.debdet ? fmtD(c.debdet) : ''), row('Fin', c.findet ? fmtD(c.findet) : '')]) +
       '</div><div>' +
-      grpx(c, 'cad', 'Contact', [row('Téléphone', c.tel ? '<a href="tel:' + esc(c.tel.replace(/\s/g, '')) + '">' + esc(c.tel) + '</a>' : '', !!c.tel), row('Courriel', c.email ? '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' : '', !!c.email)]) +
+      grpx(c, 'cad', 'Contact', [row('Téléphone', c.tel ? '<a href="tel:' + esc(c.tel.replace(/\s/g, '')) + '">' + esc(c.tel) + '</a>' : '', !!c.tel), row('Courriel', c.email ? '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' : '', !!c.email), c.emailpro ? row('Email professionnel', '<a href="mailto:' + esc(c.emailpro) + '">' + esc(c.emailpro) + '</a>', true) : '']) +
       grpx(c, 'cad', 'Hébergement et restauration', [row('Bâtiment', c.bat), row('Chambre', c.ch), row('Régime alimentaire', c.regime)]) +
       grpx(c, 'cad', 'Repos', [row('Droits à repos', c.droits == null ? '' : String(c.droits).replace('.', ',') + ' j'), rp ? row('Repos pris', String(rp.pris).replace('.', ',') + ' j') : '', rp ? row('Repos à venir', String(rp.avenir).replace('.', ',') + ' j') : '']) +
       grpx(c, 'cad', 'Commentaire', [row('Commentaire', c.comm)]) +
@@ -22695,6 +22696,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
       field('nigend', 'Nigend', d.nigend || '', { req: res }) + field('grade', 'Grade', d.grade || '') +
       field('nom', 'Nom', d.nom || '', { req: true }) + field('prenom', 'Prénom', d.prenom || '', { req: true }) +
       field('email', 'Courriel', d.email || '', { req: true, type: 'email', full: true, hint: 'Adresse du <strong>compte Grist</strong> du cadre : elle sert aux règles d’accès (attribut utilisateur lu par l’adresse).' }) +
+      field('emailpro', 'Email professionnel (@' + PRO_DOM + ')', d.emailpro || '', { type: 'email', full: true, hint: 'Facultatif. Adresse professionnelle du cadre, en @' + PRO_DOM + '.' }) +
       field('tel', 'Téléphone', d.tel || '') + field('aff', 'Affectation', d.aff || '') +
       field('fonction', 'Fonction dans la PMG', d.fonction || '', { select: fonctionOpts }) + field('pmg', 'PMG', cur, { req: true, select: [''].concat(pmgs) }) +
       field('grp', 'Groupe', d.grp || '', { select: grpOpts, hint: 'Les pelotons proposés sont ceux renseignés dans les réglages de la PMG choisie (page « Gérer les PMG »).' }) + field('regime', 'Régime alimentaire', d.regime || '', { hint: 'Repris dans l’état rationnaire (vide : standard).' }) +
@@ -22709,14 +22711,15 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     if (!o.nom || !o.prenom) F.error = 'Le nom et le prénom sont obligatoires.';
     else if (res && !o.nigend) F.error = 'Le Nigend est obligatoire pour un réserviste.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email)) F.error = 'Indiquez une adresse courriel valide (celle du compte Grist du cadre).';
+    else if (o.emailpro && !(/^[^\s@]+@gendarmerie\.interieur\.gouv\.fr$/i.test(o.emailpro))) F.error = 'L’email professionnel doit se terminer par @' + PRO_DOM + '.';
     else if (!o.pmg) F.error = 'Choisissez la PMG.';
     else if (C.rows.map(cad).some(function (c) { return c.id !== F.id && ((o.nigend && loose(c.nigend) === loose(o.nigend)) || norm(c.email) === norm(o.email)) && norm(c.pmg) === norm(o.pmg); })) F.error = 'Ce cadre (même Nigend ou même courriel) figure déjà pour cette PMG.';
     else F.error = '';
     if (F.error) { renderForm(); return; }
-    var rec = { nigend: o.nigend, grade: o.grade.toUpperCase(), nom: o.nom.toUpperCase(), prenom: o.prenom, email: o.email.toLowerCase(), tel: o.tel, aff: o.aff, fonction: o.fonction, pmg: o.pmg, grp: (o.grp || '').trim(), regime: (o.regime || '').trim(), comm: o.comm };
+    var rec = { nigend: o.nigend, grade: o.grade.toUpperCase(), nom: o.nom.toUpperCase(), prenom: o.prenom, email: o.email.toLowerCase(), emailpro: (o.emailpro || '').toLowerCase(), tel: o.tel, aff: o.aff, fonction: o.fonction, pmg: o.pmg, grp: (o.grp || '').trim(), regime: (o.regime || '').trim(), comm: o.comm };
     rec.statut = res ? 'Réserviste RGIF' : (o.statut || 'Active');
     var edit = F.mode === 'edit', id = F.id, label = rec.nom + ' ' + rec.prenom;
-    var addC = [['grp', 'Groupe', 'Groupe'], ['regime', 'Regime_alimentaire', 'Régime alimentaire']].filter(function (c) { return rec[c[0]] && !C.cols[c[0]] && IN_GRIST; }).map(function (c) { return ['AddColumn', C.table, c[1], { type: 'Text', label: c[2], isFormula: false }]; });
+    var addC = [['grp', 'Groupe', 'Groupe'], ['regime', 'Regime_alimentaire', 'Régime alimentaire'], ['emailpro', 'Email_professionnel', 'Email professionnel']].filter(function (c) { return rec[c[0]] && !C.cols[c[0]] && IN_GRIST; }).map(function (c) { return ['AddColumn', C.table, c[1], { type: 'Text', label: c[2], isFormula: false }]; });
     (addC.length ? api(addC).then(loadCadres) : Promise.resolve()).then(function () { return api([edit ? ['UpdateRecord', C.table, id, fields(rec)] : ['AddRecord', C.table, null, fields(rec)]]); }).then(loadCadres).then(function () {
       closeForm(); msg('success', label + (edit ? ' : fiche mise à jour.' : ' ajouté(e) aux cadres de la ' + rec.pmg + '.')); renderCad();
     }, function (err) { F.error = 'Enregistrement impossible : ' + ((err && err.message) || err) + '.'; renderForm(); });
@@ -24127,7 +24130,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
         return { key: c[0], label: c[2] || c[0], aliases: [c[0], c[2] || c[0]].concat(extra) }; }) },
     cad: { title: 'Verser un fichier de cadres', what: 'cadre', table: CT,
       fields: CC.filter(function (c) { return c[3] !== 'Attachments'; }).map(function (c) { var extra = { nom: ['nom de famille'], prenom: ['prenoms'], email: ['e-mail', 'adresse electronique'], tel: ['portable', 'mobile', 'telephone portable'], statut: ['origine', 'type'], fonction: ['poste', 'emploi'], comm: ['remarque', 'remarques', 'note'] }[c[0]] || [];
-        return { key: c[0], label: { nigend: 'Nigend', grade: 'Grade', nom: 'Nom', prenom: 'Prénom', email: 'Courriel', tel: 'Téléphone', aff: 'Affectation', statut: 'Statut', fonction: 'Fonction', pmg: 'PMG', comm: 'Commentaire', droits: 'Droits à repos', bat: 'Bâtiment', ch: 'Chambre', grp: 'Groupe', regime: 'Régime alimentaire', debdet: 'Début du détachement', findet: 'Fin du détachement', ddn: 'Date de naissance', img: 'Droit à l’image' }[c[0]] || c[1].replace(/_/g, ' '), aliases: [c[1]].concat(c[2], extra) }; }) }
+        return { key: c[0], label: { nigend: 'Nigend', grade: 'Grade', nom: 'Nom', prenom: 'Prénom', email: 'Courriel', emailpro: 'Email professionnel', tel: 'Téléphone', aff: 'Affectation', statut: 'Statut', fonction: 'Fonction', pmg: 'PMG', comm: 'Commentaire', droits: 'Droits à repos', bat: 'Bâtiment', ch: 'Chambre', grp: 'Groupe', regime: 'Régime alimentaire', debdet: 'Début du détachement', findet: 'Fin du détachement', ddn: 'Date de naissance', img: 'Droit à l’image' }[c[0]] || c[1].replace(/_/g, ' '), aliases: [c[1]].concat(c[2], extra) }; }) }
   };
   var IS = null;
   function guessMap(kind, head) {

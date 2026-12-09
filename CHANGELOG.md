@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 3.3.8
+- Instruction › Cadres : nouveau champ facultatif « Email professionnel (@gendarmerie.interieur.gouv.fr) » à l'ajout et à la modification d'un cadre. L'adresse doit se terminer par @gendarmerie.interieur.gouv.fr. Elle s'affiche dans la fiche du cadre (groupe Contact) et est reconnue à l'import d'un fichier de cadres. La colonne « Email professionnel » est créée automatiquement dans la table des cadres à la première saisie. Le « Courriel » reste l'adresse du compte Grist.
+
 ## 3.3.7
 - Cadres, ajout ou modification : listes à choix précisées. Fonction : Chef, Adjoint, MIP, AMIP, PSE1, PSE2. Groupe : Commandement (CDT), Adjudant d'escadron (AE), Armurier (ARM), Secrétariat (SECR), Soutien sanitaire (SAN), pelotons Px, Pôle IP, Pôle Secourisme, Renforts Mess. Les pelotons Px proposés sont ceux renseignés dans les réglages de la PMG choisie (page « Gérer les PMG ») et la liste se met à jour quand on change de PMG dans le formulaire. La valeur enregistrée du groupe reste le code (CDT, AE, P1…).
 
