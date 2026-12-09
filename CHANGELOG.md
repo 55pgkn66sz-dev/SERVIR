@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 3.3.7
+- Cadres, ajout ou modification : listes à choix précisées. Fonction : Chef, Adjoint, MIP, AMIP, PSE1, PSE2. Groupe : Commandement (CDT), Adjudant d'escadron (AE), Armurier (ARM), Secrétariat (SECR), Soutien sanitaire (SAN), pelotons Px, Pôle IP, Pôle Secourisme, Renforts Mess. Les pelotons Px proposés sont ceux renseignés dans les réglages de la PMG choisie (page « Gérer les PMG ») et la liste se met à jour quand on change de PMG dans le formulaire. La valeur enregistrée du groupe reste le code (CDT, AE, P1…).
+
 ## 3.3.6
 - Instruction › Cadres, ajout ou modification d'un cadre : « Fonction dans la PMG » et « Groupe » deviennent des listes à choix (fonctions usuelles et groupes CDT, AE, ARM, SECR, SAN, P1 à P5, Pôle IP, Pôle Secourisme, Renforts Mess). Les valeurs déjà utilisées par les autres cadres, ou par le cadre modifié, y figurent aussi.
 

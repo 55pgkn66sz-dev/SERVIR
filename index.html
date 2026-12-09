@@ -4363,7 +4363,7 @@ function tplClick(sel) { var b = document.querySelector(sel); if (b) b.click(); 
 </div>
 
 <footer class="widget-footer" role="contentinfo">
-  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.3.6</span></p>
+  <p class="widget-footer__credit">Conçu avec ❤️ par l'ADJ LECLERCQ Gauthier - 2026 · <span id="widgetVersion">Version 3.3.7</span></p>
   <div class="widget-footer__links">
   <button type="button" id="footer-access" class="fr-link fr-icon-user-add-line fr-link--icon-left" aria-haspopup="dialog" title="Demander l'accès à SERVIR">Demander l'accès</button>
   <button type="button" id="footer-contact" class="fr-link fr-icon-mail-line fr-link--icon-left" aria-haspopup="dialog" title="Contacter l'équipe projet">Contacter l'équipe projet</button>
@@ -22282,8 +22282,8 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     ['ddn', 'DDN', ['ddn', 'date de naissance'], 'Date'], ['img', 'Droit_image', ['droit image', 'droit_image', 'droit a l image', 'photos autorisees', 'photos'], 'Choice']];
   var STATUTS = ['Réserviste RGIF', 'Active', 'Réserviste hors RGIF'];
   function statutOf(s, nigend) { var n = norm(s); if (/hors/.test(n)) return 'Réserviste hors RGIF'; if (/reserv/.test(n)) return 'Réserviste RGIF'; if (/activ|actif/.test(n)) return 'Active'; return nigend ? 'Réserviste RGIF' : 'Active'; }
-  var GROUPES = ['CDT', 'AE', 'ARM', 'SECR', 'SAN', 'P1', 'P2', 'P3', 'P4', 'P5', 'Pôle IP', 'Pôle Secourisme', 'Renforts Mess'];
-  var FONCTIONS = ['Commandant de PMG', 'Adjoint', 'Chef de peloton', 'Chef de groupe', 'Instructeur', 'Formateur', 'Secrétariat'];
+  var GROUPES_HR = [['CDT', 'Commandement (CDT)'], ['AE', 'Adjudant d’escadron (AE)'], ['ARM', 'Armurier (ARM)'], ['SECR', 'Secrétariat (SECR)'], ['SAN', 'Soutien sanitaire (SAN)']], GROUPES_FIN = ['Pôle IP', 'Pôle Secourisme', 'Renforts Mess'];
+  var FONCTIONS = ['Chef', 'Adjoint', 'MIP', 'AMIP', 'PSE1', 'PSE2'];
   var C = { table: null, cols: {}, rows: [], loaded: false, error: '', demo: null };
   function api(actions) { return IN_GRIST ? window.grist.docApi.applyUserActions(actions) : Promise.resolve(demoApply(actions)); }
   function demoApply(actions) {
@@ -22662,7 +22662,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
   function field(k, label, val, o) {
     o = o || {}; var id = 'ins-f-' + k;
     return '<div class="cf-field' + (o.full ? ' ins-full' : '') + '"><label for="' + id + '">' + label + (o.req ? '<span class="req" aria-hidden="true">*</span>' : '') + '</label>' +
-      (o.select ? '<select class="select" id="' + id + '" data-f="' + k + '">' + o.select.map(function (x) { return '<option value="' + esc(x) + '"' + (x === val ? ' selected' : '') + '>' + esc(x || '—') + '</option>'; }).join('') + '</select>'
+      (o.select ? '<select class="select" id="' + id + '" data-f="' + k + '">' + o.select.map(function (x) { var v = Array.isArray(x) ? x[0] : x, l = Array.isArray(x) ? x[1] : x; return '<option value="' + esc(v) + '"' + (v === val ? ' selected' : '') + '>' + esc(l || '—') + '</option>'; }).join('') + '</select>'
         : '<input class="input" type="' + (o.type || 'text') + '" id="' + id + '" data-f="' + k + '" value="' + esc(val) + '"' + (o.list ? ' list="ins-fonctions"' : '') + ' autocomplete="off">') +
       (o.hint ? '<p class="hint" style="margin:.25rem 0 0">' + o.hint + '</p>' : '') + '</div>';
   }
@@ -22685,8 +22685,11 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
         '<div class="cf-actions"><button type="button" class="btn secondary" data-fact="cancel">Annuler</button></div>';
       $('ins-cmodal-body').innerHTML = html; return;
     }
-    var known = C.rows.map(cad), pick = function (base, key, cur) { var l = [''].concat(base); known.forEach(function (c) { var v = String(c[key] || '').trim(); if (v && l.indexOf(v) === -1) l.push(v); }); if (cur && l.indexOf(cur) === -1) l.push(cur); return l; };
-    var fonctionOpts = pick(FONCTIONS, 'fonction', d.fonction || ''), grpOpts = pick(GROUPES, 'grp', d.grp || '');
+    var pelsCfg = pmgDates(cur).pel, pxs = (Array.isArray(pelsCfg) ? pelsCfg : []).filter(function (k) { return /^P\d+$/.test(k) && PEL_KEYS.indexOf(k) !== -1; });
+    if (!pxs.length) pxs = pelotons0().filter(function (k) { return /^P\d+$/.test(k); });
+    var fonctionOpts = [''].concat(FONCTIONS), grpOpts = [['', '']].concat(GROUPES_HR, pxs.map(function (k) { return [k, 'Peloton ' + k.slice(1) + ' (' + k + ')']; }), GROUPES_FIN.map(function (g) { return [g, g]; }));
+    if (d.fonction && fonctionOpts.indexOf(d.fonction) === -1) fonctionOpts.push(d.fonction);
+    if (d.grp && !grpOpts.some(function (x) { return x[0] === d.grp; })) grpOpts.push([d.grp, d.grp]);
     html += '<div class="ins-grid">' +
       (res ? '' : field('statut', 'Statut', d.statut && d.statut !== 'Réserviste RGIF' ? d.statut : 'Active', { req: true, select: ['Active', 'Réserviste hors RGIF'], full: true })) +
       field('nigend', 'Nigend', d.nigend || '', { req: res }) + field('grade', 'Grade', d.grade || '') +
@@ -22694,7 +22697,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
       field('email', 'Courriel', d.email || '', { req: true, type: 'email', full: true, hint: 'Adresse du <strong>compte Grist</strong> du cadre : elle sert aux règles d’accès (attribut utilisateur lu par l’adresse).' }) +
       field('tel', 'Téléphone', d.tel || '') + field('aff', 'Affectation', d.aff || '') +
       field('fonction', 'Fonction dans la PMG', d.fonction || '', { select: fonctionOpts }) + field('pmg', 'PMG', cur, { req: true, select: [''].concat(pmgs) }) +
-      field('grp', 'Groupe', d.grp || '', { select: grpOpts, hint: 'Peloton hors rang (CDT, AE, ARM, SECR, SAN), pelotons chiffrés, pôles ou renforts.' }) + field('regime', 'Régime alimentaire', d.regime || '', { hint: 'Repris dans l’état rationnaire (vide : standard).' }) +
+      field('grp', 'Groupe', d.grp || '', { select: grpOpts, hint: 'Les pelotons proposés sont ceux renseignés dans les réglages de la PMG choisie (page « Gérer les PMG »).' }) + field('regime', 'Régime alimentaire', d.regime || '', { hint: 'Repris dans l’état rationnaire (vide : standard).' }) +
       field('comm', 'Commentaire', d.comm || '', { full: true }) +
       '</div>' +
       '<div class="cf-actions"><button type="button" class="btn" data-fact="save">' + (edit ? 'Enregistrer' : 'Ajouter le cadre') + '</button>' + (res && !edit ? '<button type="button" class="btn secondary" data-fact="back">Retour à la recherche</button>' : '') + '<button type="button" class="btn secondary" data-fact="cancel">Annuler</button></div>';
@@ -22727,6 +22730,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
     var q = $('ins-f-q'); q.focus(); q.selectionStart = q.selectionEnd = q.value.length;
   });
   $('ins-cmodal-body').addEventListener('change', function (e) {
+    if (e.target.getAttribute && e.target.getAttribute('data-f') === 'pmg' && F) { F.data = Object.assign({}, F.data || {}, readForm()); renderForm(); return; }
     if (e.target.name !== 'ins-kind') return;
     F.kind = e.target.value; F.picked = F.kind === 'man'; F.data = F.kind === 'man' ? { pmg: pmg(), statut: 'Active' } : {}; F.error = ''; renderForm();
   });
@@ -24053,7 +24057,7 @@ wrapSearches(); window.__wrapSearches = wrapSearches;
   function tfield(k, label, val, o) {
     o = o || {}; var id = 'ins-t-' + k;
     return '<div class="cf-field' + (o.full ? ' ins-full' : '') + '"><label for="' + id + '">' + label + (o.req ? '<span class="req" aria-hidden="true">*</span>' : '') + '</label>' +
-      (o.select ? '<select class="select" id="' + id + '" data-t="' + k + '">' + o.select.map(function (x) { return '<option value="' + esc(x) + '"' + (x === val ? ' selected' : '') + '>' + esc(x || '—') + '</option>'; }).join('') + '</select>'
+      (o.select ? '<select class="select" id="' + id + '" data-t="' + k + '">' + o.select.map(function (x) { var v = Array.isArray(x) ? x[0] : x, l = Array.isArray(x) ? x[1] : x; return '<option value="' + esc(v) + '"' + (v === val ? ' selected' : '') + '>' + esc(l || '—') + '</option>'; }).join('') + '</select>'
         : '<input class="input" type="' + (o.type || 'text') + '" id="' + id + '" data-t="' + k + '" value="' + esc(val || '') + '" autocomplete="off">') + '</div>';
   }
   function renderTForm() {
